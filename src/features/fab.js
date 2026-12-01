@@ -31,8 +31,9 @@
     fab.classList.add('is-placed');
     fab.classList.toggle('is-left', pos.side === 'left');
     fab.style.top = top + 'px';
-    fab.style.right = 'auto';
-    fab.style.left = (pos.side === 'left' ? GAP : app.clientWidth - fab.offsetWidth - GAP) + 'px'; // 一律用 left，贴边时才有过渡
+    /* 贴右边用 right 定位：入口宽度会随页面变（游览页只留小像），用 left 算会把名字签挤到画面外、挤成竖排 */
+    if (pos.side === 'left') { fab.style.right = 'auto'; fab.style.left = GAP + 'px'; }
+    else { fab.style.left = 'auto'; fab.style.right = GAP + 'px'; }
   }
 
   /* ---------- 拖动 ---------- */

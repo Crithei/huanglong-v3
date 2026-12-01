@@ -69,6 +69,7 @@
         <div class="water-canvas" id="waterScene" data-render-state="loading">
           <div class="water-fallback"><div class="fallback-ponds"><span></span><span></span><span></span><span></span></div><p id="waterFallbackTitle">过程示意</p><small>没有三维画面也能玩</small></div>
           <span class="water-scene-state" id="waterSceneState"></span>
+          <div class="water-lockband" id="waterLockBand" hidden></div>
           <div id="co2Interaction" class="co2-interaction" hidden>
             <button type="button" id="co2Token" class="co2-token" aria-label="CO₂ 气团，拖到水滴上，或按回车加入"><svg class="co2-fallback-cloud" viewBox="0 0 100 68" aria-hidden="true"><path d="M18 53C1 49 4 28 21 25C21 5 47 3 56 17C72 5 90 19 85 31C104 39 90 62 75 57H24Z" fill="#d7e6db"/><path d="M21 25L37 15L57 23L64 40L46 55L22 49Z" fill="#ecf2e4"/><path d="M57 23L73 19L86 32L75 47L64 40Z" fill="#bacec2"/></svg><span class="gas-caption">CO₂</span></button>
             <button type="button" id="co2DropTarget" class="co2-drop-target" tabindex="-1" aria-label="把 CO₂ 放在水滴上"><span class="co2-target-label">让水带上 CO₂</span><svg class="co2-fallback-drop" viewBox="0 0 60 70" aria-hidden="true">${DROP}</svg></button>
@@ -219,7 +220,14 @@
     }).join('');
     const host = $('#waterScene');
     host.dataset.chapter = id;
-    $('#waterSceneState').textContent = p.won ? '本章已完成' : open ? '可以玩' : '模型预览';
+    const where = c.poiIds.map(stationName).join(' 或 ');
+    const chip = $('#waterSceneState');
+    chip.innerHTML = p.won ? '本章已完成' : open ? '可以玩' : `${icon('lock')}未解锁 · 模型预览`;
+    chip.classList.toggle('is-locked', !open);
+    /* 没解锁时在画面底部压一条提示：模型照样能转着看，只是玩不了 */
+    const band = $('#waterLockBand');
+    band.hidden = open;
+    band.innerHTML = open ? '' : `${icon('lock')}<span><b>本章未解锁</b>在${esc(where)}到站打卡后就能玩</span>`;
     $('#waterFallbackTitle').textContent = c.label + '过程示意';
     $('#waterTitle').textContent = `第 ${E.CHAPTERS.indexOf(c) + 1} 章 · ${NAMES[id]}`;
     $('#waterKeys').innerHTML = copy.keys.map(k => `<span>${esc(k)}</span>`).join('');
@@ -230,11 +238,12 @@
 
     const unlock = $('#waterUnlock');
     unlock.hidden = open;
-    unlock.innerHTML = open ? '' : `<b>${icon('lock')}到站打卡解锁</b>
+    unlock.innerHTML = open ? '' : `<b>${icon('lock')}本章还没解锁</b><p>走到${esc(where)}，点下面的按钮到站打卡，这一章就能玩了。现在可以先转着看模型。</p>
       <div class="unlock-btns">${c.poiIds.map(pid => `<button class="btn btn-primary" type="button" data-act="water-checkin" data-id="${pid}">${icon('stamp')}我在${esc(stationName(pid))}</button>`).join('')}</div>`;
 
     const game = $('#waterGame');
     game.disabled = !open;
+    game.dataset.lock = open ? '' : `在${where}打卡后解锁`;
     if (id === 'flow') game.innerHTML = forestBoard(p, open);
     if (id === 'emergence') game.innerHTML = springBoard(p, open);
     if (id === 'dissolution') game.innerHTML = `<legend>让水带上 CO₂</legend>${p.charged

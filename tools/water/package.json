@@ -1,0 +1,8 @@
+{
+  "name": "huanglong-v3-water-scene",
+  "private": true,
+  "type": "module",
+  "description": "一滴水四章的三维场景源码（从 v1 复制后在 v3 里改）。npm install 后运行 npm run build，输出 vendor/huanglong-water/water-scene.js",
+  "scripts": { "build": "node build.mjs" },
+  "devDependencies": { "esbuild": "0.25.10", "three": "0.180.0" }
+}

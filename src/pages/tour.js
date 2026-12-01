@@ -122,6 +122,7 @@
     if (S.page !== 'tour') return;
     HL.renderMap(); renderPanelTabs();
     $('#panel-body').innerHTML = PANEL_RENDER[S.panel]();
+    if (HL.speciesPeek) HL.speciesPeek(); // 本站有没点亮的生灵：底栏上方浮一颗跳转
   }
 
   HL.pages.tour = { render, onShow: render };
@@ -193,10 +194,12 @@
     if (had) HL.pruneSeen();
     HL.store.save(); HL.renderAll();
     const fresh = had ? [] : HL.newChapters(before.visited);
+    const spLeft = had ? [] : HL.speciesAt(id).filter(x => !S.seen.includes(x.id));
+    const spNote = spLeft.length ? `；这一段还有生灵线索「${spLeft.map(x => x.clue.label).join('、')}」，往下看` : '';
     if (had) HL.toast(`已撤回「${idx.station[id].name}」的印章`, { label: '撤销', fn: () => HL.store.restore(before) });
-    else if (fresh.length) HL.toast(`收下印章，解锁一滴水「${fresh[0].label}」`, { label: '去看看', fn: () => HL.openWater(fresh[0].id) });
+    else if (fresh.length) HL.toast(`收下印章，解锁一滴水「${fresh[0].label}」${spNote}`, { label: '去看看', fn: () => HL.openWater(fresh[0].id) });
     else if (HL.isLabStation(id) && !S.lab.stickerAt && !before.visited.some(HL.isLabStation)) {
-      HL.toast('收下印章，可以在彩池实验室收集「池群观察者」贴纸了', { label: '去实验室', fn: () => HL.openLab() });
+      HL.toast(`收下印章，可以在彩池实验室收集「池群观察者」贴纸了${spNote}`, { label: '去实验室', fn: () => HL.openLab() });
     }
     else if (HL.speciesAt(id).some(sp => !S.seen.includes(sp.id))) {
       const sp = HL.speciesAt(id).filter(x => !S.seen.includes(x.id));

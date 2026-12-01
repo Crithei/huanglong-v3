@@ -38,7 +38,16 @@
 .water-canvas canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
 .water-canvas canvas:active { cursor: grabbing; }
 .water-scene-label { position: absolute; z-index: 3; top: 12px; left: 16px; font-size: 11.5px; color: var(--ink-2); pointer-events: none; }
-.water-scene-state { position: absolute; z-index: 3; top: 10px; left: 16px; padding: 3px 9px; border-radius: 999px; background: rgba(250, 252, 250, .82); font-size: 11.5px; color: var(--ink-2); pointer-events: none; }
+.water-scene-state { position: absolute; z-index: 3; top: 10px; left: 16px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: rgba(250, 252, 250, .82); font-size: 11.5px; color: var(--ink-2); pointer-events: none; }
+.water-scene-state .i { width: 12px; height: 12px; }
+.water-scene-state.is-locked { background: #8a6a26; color: #fff8e6; font-weight: 600; }
+/* 未解锁：画面底部一条深色提示，压在模型上但不挡拖动 */
+.water-lockband { position: absolute; z-index: 3; left: 12px; right: 12px; bottom: 56px; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 14px;
+  background: rgba(23, 51, 45, .86); color: #fff; font-size: 12.5px; line-height: 1.45; pointer-events: none; box-shadow: 0 6px 18px rgba(15, 38, 33, .25); backdrop-filter: blur(4px); }
+.water-lockband[hidden] { display: none; }
+.water-lockband .i { flex: none; width: 22px; height: 22px; padding: 4px; border-radius: 50%; background: #c9a04b; color: #fff; }
+.water-lockband b { display: block; font-size: 13.5px; }
+.water-lockband span { color: rgba(255, 255, 255, .82); }
 .water-controls { position: absolute; z-index: 3; right: 10px; bottom: 6px; display: flex; padding: 2px; border-radius: 14px; background: rgba(250, 252, 250, .78); box-shadow: 0 0 0 1px var(--line); }
 .water-controls button { width: 40px; min-height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--ink-2); }
 .water-controls button[aria-pressed="true"] { background: rgba(76, 195, 194, .22); color: var(--deep); }
@@ -91,14 +100,20 @@
 
 /* ---------- 章节文字与控件 ---------- */
 .water-gesture { margin: 10px 16px 0; text-align: center; font-size: 13.5px; font-weight: 600; color: var(--deep); }
-.water-unlock { margin: 10px 16px 0; padding: 12px; border-radius: 16px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.water-unlock { margin: 10px 16px 0; padding: 12px 14px 14px; border-radius: 16px; background: #f6efd9; box-shadow: inset 0 0 0 1.5px rgba(201, 160, 75, .55); }
 .water-unlock[hidden] { display: none; }
-.water-unlock > b { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--deep); }
-.water-unlock > b .i { width: 16px; height: 16px; }
+.water-unlock > b { display: flex; align-items: center; gap: 8px; font-size: 15px; color: #6b4f15; }
+.water-unlock > b .i { width: 24px; height: 24px; padding: 5px; border-radius: 50%; background: #c9a04b; color: #fff; }
+.water-unlock > p { margin: 6px 0 0; font-size: 13px; line-height: 1.55; color: #6b5a33; }
 .unlock-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .unlock-btns .btn { flex: 1 1 130px; min-height: 40px; padding: 0 12px; font-size: 13.5px; }
 .water-game { min-width: 0; margin: 12px 16px 0; padding: 14px 0 4px; border: 0; border-top: 1px solid var(--line); }
-.water-game:disabled { opacity: .55; }
+.water-game:disabled { position: relative; }
+.water-game:disabled > :not(legend) { opacity: .4; filter: grayscale(.6); }
+/* 未解锁时棋盘上盖一枚锁章 */
+.water-game:disabled::after { content: attr(data-lock); position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%) rotate(-4deg); max-width: 86%; padding: 8px 16px 8px 38px; border-radius: 12px;
+  background: #fffaf0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a6a26' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='10.5' width='14' height='10' rx='2.5'/%3E%3Cpath d='M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5'/%3E%3C/svg%3E") no-repeat 14px 50% / 16px 16px;
+  color: #6b4f15; font-size: 13.5px; font-weight: 600; text-align: center; box-shadow: inset 0 0 0 2px #c9a04b, 0 6px 16px rgba(60, 45, 15, .18); pointer-events: none; }
 .water-game legend { padding: 0; font-weight: 600; font-size: 14px; color: var(--deep); }
 .game-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 370px; margin: 10px auto 0; font-size: 12px; color: var(--ink-2); }
 .game-tools .btn { min-height: 40px; padding: 0 14px; font-size: 13px; }

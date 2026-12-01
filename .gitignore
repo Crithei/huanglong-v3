@@ -24,3 +24,6 @@ assets-src/shop/touka/
 # SHARP 生成的 3D 高斯场景：模型权重只许研究用途，每只约 34 MB（超过 Cloudflare 单文件 25 MB 上限），只在本地给测试页用
 assets/sound/3d/*.splat
 assets/sound/3d/splat-meta.json
+
+# 一滴水场景的打包依赖（tools/water，npm install 装）
+node_modules/

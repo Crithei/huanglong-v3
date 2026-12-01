@@ -77,12 +77,12 @@
 .hb-quote::before { content: "“"; position: absolute; left: 8px; top: 2px; font: 600 24px/1 var(--serif); font-style: normal; color: #c4553a; opacity: .7; }
 .hb-link { align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: #2e6e66; position: relative; z-index: 1; }
 .hb-link .i { width: 14px; height: 14px; }
-.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
-.facts.is-4 { grid-template-columns: repeat(4, 1fr); }
-.facts span { display: block; padding: 5px 6px; text-align: center; font-size: 10.5px; color: #7d6e4c; background: #fffdf6; box-shadow: 0 1px 3px rgba(50, 35, 10, .18); }
-.facts span:nth-child(odd) { transform: rotate(-1.4deg); } .facts span:nth-child(even) { transform: rotate(1.1deg); }
-.facts b { display: block; font: 600 15px/1.3 var(--serif); color: #2e6e66; }
-.facts.is-4 b { font-size: 13px; }
+.hb-page .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.hb-page .facts.is-4 { grid-template-columns: repeat(4, 1fr); }
+.hb-page .facts span { display: block; padding: 5px 6px; text-align: center; font-size: 10.5px; color: #7d6e4c; background: #fffdf6; box-shadow: 0 1px 3px rgba(50, 35, 10, .18); }
+.hb-page .facts span:nth-child(odd) { transform: rotate(-1.4deg); } .hb-page .facts span:nth-child(even) { transform: rotate(1.1deg); }
+.hb-page .facts b { display: block; font: 600 15px/1.3 var(--serif); color: #2e6e66; }
+.hb-page .facts.is-4 b { font-size: 13px; }
 
 /* 封面：深绿卡纸，贴一张照片，剪纸山林压脚 */
 .hb-cover { align-items: center; padding: 18px 16px 0 22px; color: #f4ecd4; background-color: #1f4f49;

@@ -42,7 +42,7 @@
 
   function render() {
     if (!$('#water-view')) frame();
-    const badges = HL.badgeStatus();
+    const badges = HL.badgeStatus(), nearN = SP.filter(sp => HL.speciesState(sp) === 'near').length;
     $('#play-water-count').textContent = `${HL.waterDone()} / 4 章`;
     $('#play-lab-count').textContent = S.lab.stickerAt ? '已收下贴纸' : `发现 ${S.lab.found.length} / 3`;
     HL.waterRefresh(); HL.labRefresh(); HL.soundRender(); if (HL.discoverRender) HL.discoverRender();
@@ -66,16 +66,19 @@
       </section>
 
       <section class="sec" aria-labelledby="h-species">
-        <div class="sec-h"><h2 id="h-species">黄龙生灵</h2><span class="aside">点亮 ${S.seen.length} / ${SP.length}</span></div>
+        <div class="sec-h"><h2 id="h-species">黄龙生灵</h2><span class="aside">点亮 ${S.seen.length} / ${SP.length}${nearN ? `<em class="sp-count">${nearN} 个可点亮</em>` : ''}</span></div>
         <p class="sec-note">${esc(D.badges.speciesRule)}</p>
+        <div class="sp-legend" aria-hidden="true"><span class="is-locked">${icon('lock')}没到站</span><span class="is-near"><i></i>到站了，去找线索</span><span class="is-got"><i></i>已点亮</span></div>
         <div class="badges species">${SP.map(sp => {
           const st = HL.speciesState(sp), where = sp.stations.map(id => idx.station[id].name).join('或');
           const sub = st === 'got' ? '已点亮' : st === 'near' ? `找线索：${sp.clue.label}` : `到${where}打卡`;
+          const tag = st === 'locked' ? `<i class="sp-lock">${icon('lock')}</i>` : st === 'near' ? '<i class="sp-flag">可点亮</i>' : '';
           return `<button class="badge is-${st}${st === 'got' ? ' is-got' : ''}" type="button" data-act="species" data-id="${sp.id}" aria-label="${esc(sp.name)}，${esc(sub)}">
-            ${HL.badge3d.mini(sp.img, st, HL.speciesMetal(sp))}<b>${esc(sp.name)}</b><span>${esc(sub)}</span></button>`;
+            ${tag}${HL.badge3d.mini(sp.img, st, HL.speciesMetal(sp))}<b>${esc(sp.name)}</b><span>${esc(sub)}</span></button>`;
         }).join('')}</div>
       </section>
       <p class="note" style="margin:16px 20px 0">打卡和线索都是手动记录，不核验位置；徽章只作纪念，不能兑换实物。</p>`;
+    if (HL.speciesPeek) HL.speciesPeek();
   }
 
   /* 徽章与贴纸是否获得（规则见 data/badges.js）：主题徽章按六枚主章计数，「细节发现者」还要一枚实验贴纸。

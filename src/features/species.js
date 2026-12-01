@@ -21,15 +21,18 @@
   HL.speciesBlock = s => {
     const list = HL.speciesAt(s.id);
     if (!list.length) return '';
-    const here = S.visited.includes(s.id);
-    return `<div class="guide-block species-block" id="species-block"><h3>这一段的生灵</h3>
-      ${here ? '' : '<p class="note">到站打卡后，可以在这里找观察线索，点亮生灵徽章。</p>'}
+    const here = S.visited.includes(s.id), left = list.filter(sp => !S.seen.includes(sp.id)).length;
+    /* 标题旁的状态：没到站 / 还有几个可点亮 / 都点亮了 */
+    const chip = !here ? `<span class="sp-state is-locked">${icon('lock')}到站打卡后解锁</span>`
+      : left ? `<span class="sp-state is-near">${left} 个可点亮</span>` : `<span class="sp-state is-got">${icon('check')}都点亮了</span>`;
+    return `<div class="guide-block species-block${here && left ? ' is-hunting' : ''}" id="species-block"><h3>这一段的生灵${chip}</h3>
       ${list.map(sp => {
-        const got = S.seen.includes(sp.id);
-        return `<div class="sp-clue${got ? ' is-got' : ''}">
-          <button class="sp-badge" type="button" data-act="species" data-id="${sp.id}" aria-label="查看${esc(sp.name)}徽章"><img src="${esc(sp.img)}" alt=""></button>
-          <div class="t"><b>${esc(sp.name)} · 找「${esc(sp.clue.label)}」</b><p>${esc(sp.clue.hint)}</p>
-            ${here ? `<button class="btn ${got ? 'is-on' : 'btn-primary'} btn-sm" type="button" data-act="species-seen" data-id="${sp.id}" aria-pressed="${got}">${icon(got ? 'check' : 'leaf')}${got ? '已点亮' : '找到了'}</button>` : ''}</div>
+        const got = S.seen.includes(sp.id), st = got ? 'got' : here ? 'near' : 'locked';
+        const act = !here ? `<button class="btn btn-ghost btn-sm" type="button" data-act="visit" data-id="${s.id}">${icon('stamp')}先在这一站打卡</button>`
+          : `<button class="btn ${got ? 'is-on' : 'btn-primary'} btn-sm" type="button" data-act="species-seen" data-id="${sp.id}" aria-pressed="${got}">${icon(got ? 'check' : 'leaf')}${got ? '已点亮' : '找到了，点亮徽章'}</button>`;
+        return `<div class="sp-clue is-${st}">
+          <button class="sp-badge" type="button" data-act="species" data-id="${sp.id}" aria-label="查看${esc(sp.name)}徽章"><img src="${esc(sp.img)}" alt="">${st === 'locked' ? `<i class="sp-lock">${icon('lock')}</i>` : ''}</button>
+          <div class="t"><b>${esc(sp.name)} · 找「${esc(sp.clue.label)}」</b><p>${esc(sp.clue.hint)}</p>${act}</div>
         </div>`;
       }).join('')}</div>`;
   };
@@ -80,6 +83,67 @@
       <text x="42" y="30" text-anchor="middle" font-size="10" fill="currentColor" stroke="none" letter-spacing="1">已点亮</text>
       <text x="42" y="51" text-anchor="middle" font-size="19" font-weight="700" fill="currentColor" stroke="none">${d.getMonth() + 1}·${d.getDate()}</text>
       <text x="42" y="64" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" stroke="none">${d.getFullYear()}</text></svg></div>`;
+
+  /* 底栏上方的悬浮跳转（停在左侧，数字人入口在右边）：
+     互动页：「手册」跳到听见黄龙和发现手记，「黄龙生灵」跳到页面最底下的生灵收集；
+     游览页本站攻略：这一站有还没点亮的生灵时，「这一段的生灵」跳到面板里的生灵卡。
+     目标那一节露出来就收起这一颗；都收起了整条隐藏。 */
+  const bar = document.createElement('div');
+  bar.className = 'sp-jump'; bar.hidden = true;
+  const app = document.querySelector('.app');
+  if (app) app.appendChild(bar);
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* 目标的顶边是否已经进到滚动容器的八成五以内 */
+  const reached = (el, box) => { const b = box.getBoundingClientRect(); return el.getBoundingClientRect().top < b.top + (b.bottom - b.top) * .85; };
+  const secOf = id => { const h = document.getElementById(id); return h && h.closest('section'); };
+  function speciesPill(list, title, sub, near) {
+    const face = list.find(sp => HL.speciesState(sp) === 'near') || list.find(sp => S.seen.includes(sp.id)) || list[0];
+    return `${HL.badge3d.mini(face.img, HL.speciesState(face), HL.speciesMetal(face))}<span class="t"><b>${esc(title)}</b><small>${esc(sub)}</small></span>
+      ${near ? `<i class="sp-peek-n">${near} 个可点亮</i>` : ''}<span class="sp-peek-go">${icon('chev')}</span>`;
+  }
+  let targets = [];
+  function barUpdate() {
+    if (!app) return;
+    targets = [];
+    const btns = [];
+    if (S.page === 'play') {
+      const page = document.getElementById('p-play'), book = secOf('h-sound'), sp = secOf('h-species');
+      if (page && !page.hidden) {
+        if (book && !reached(book, page)) {
+          targets.push(book);
+          btns.push(`<button type="button" class="sp-peek is-book" data-i="${targets.length - 1}" aria-label="手册：栈道手册、声景手册和发现手记，点一下滚过去">
+            <span class="jump-ico">${icon('book')}</span><b class="jump-t">手册</b><span class="sp-peek-go">${icon('chev')}</span></button>`);
+        }
+        if (sp && !reached(sp, page)) {
+          const got = SP.filter(x => S.seen.includes(x.id)).length, near = SP.filter(x => HL.speciesState(x) === 'near').length;
+          targets.push(sp);
+          btns.push(`<button type="button" class="sp-peek${near ? ' has-near' : ''}" data-i="${targets.length - 1}" aria-label="黄龙生灵，点亮 ${got} / ${SP.length}${near ? `，${near} 个可点亮` : ''}，点一下滚到页面下方的生灵收集">
+            ${speciesPill(SP, '黄龙生灵', `点亮 ${got} / ${SP.length}`, near)}</button>`);
+        }
+      }
+    } else if (S.page === 'tour' && S.panel === 'station') {
+      const box = document.getElementById('panel-body'), block = document.getElementById('species-block');
+      const list = HL.speciesAt(S.current), left = list.filter(x => !S.seen.includes(x.id));
+      if (box && block && left.length && !reached(block, box)) {
+        const here = S.visited.includes(S.current);
+        targets.push(block);
+        btns.push(`<button type="button" class="sp-peek${here ? ' has-near' : ''}" data-i="0" aria-label="这一段的生灵，${here ? `${left.length} 个可点亮` : '到站打卡后解锁'}，点一下滚过去">
+          ${speciesPill(list, '这一段的生灵', here ? '找到线索就能点亮' : '到站打卡后解锁', here ? left.length : 0)}</button>`);
+      }
+    }
+    bar.hidden = !btns.length;
+    const html = btns.join('');
+    if (bar.dataset.html !== html) { bar.dataset.html = html; bar.innerHTML = html; } // 内容没变就不重画，免得滚动时出场动画反复重播
+  }
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('[data-i]'), el = b && targets[+b.dataset.i];
+    if (el) el.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' });
+  });
+  let raf = 0;
+  const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; barUpdate(); }); };
+  document.addEventListener('scroll', later, true); // 页面和游览面板都是各自滚动的容器，用捕获阶段统一听
+  if (app) new MutationObserver(later).observe(app, { attributes: true, attributeFilter: ['data-page'] });
+  HL.speciesPeek = later;
 
   HL.act('species-go', el => { const sp = byId(el.dataset.id); if (sp) { HL.closeSheet(); HL.selectStation(sp.stations[0]); } });
   HL.act('species-ask', el => { const sp = byId(el.dataset.id); if (sp) HL.askGuide(`给我讲讲${sp.name}`, 'qiyu'); });

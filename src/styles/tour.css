@@ -59,8 +59,8 @@
 .station-head p { margin: 4px 0 0; color: var(--ink-2); font-size: 14px; }
 .stepper { display: flex; gap: 6px; }
 .stepper .icon-btn { width: 40px; height: 40px; }
-.facts { display: flex; gap: 18px; margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
-.facts b { display: block; font-size: 15px; color: var(--ink); font-weight: 600; }
+.page-tour .facts { display: flex; gap: 18px; margin: 14px 0 0; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 13px; color: var(--ink-2); }
+.page-tour .facts b { display: block; font-size: 15px; color: var(--ink); font-weight: 600; }
 .guide-block { margin-top: 16px; }
 .guide-block h3 { margin: 0 0 4px; font: 600 15px/1.4 var(--serif); color: var(--deep); }
 .guide-block p { margin: 0; font-size: 14.5px; }
@@ -107,15 +107,33 @@
 
 @media (max-width: 340px) {
   .station-head h2 { font-size: 23px; }
-  .facts { gap: 12px; }
+  .page-tour .facts { gap: 12px; }
 }
 
 /* 站点面板「这一段的生灵」：徽章 + 观察线索 + 找到了 */
+/* 标题旁的状态签：没到站灰、可点亮金、都点亮绿 */
+.species-block h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.sp-state { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: 999px; font: 600 12px var(--sans, inherit); }
+.sp-state .i { width: 12px; height: 12px; }
+.sp-state.is-locked { background: rgba(23, 51, 45, .08); color: var(--ink-2); }
+.sp-state.is-near { background: #c9a04b; color: #fff; }
+.sp-state.is-got { background: rgba(76, 195, 194, .18); color: var(--deep); }
 .species-block .sp-clue { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; padding: 12px; border-radius: 14px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
 .species-block .sp-clue.is-got { background: #f6efd9; box-shadow: inset 0 0 0 1px #e2d3a3; }
 .species-block .sp-badge { flex: none; width: 52px; }
-.species-block .sp-badge img { width: 52px; height: 58px; object-fit: contain; filter: brightness(0) saturate(0); opacity: .55; }
+.species-block .sp-badge { position: relative; }
+/* 没到站：徽章灰掉、压一把锁；到站待找：灰色徽章、卡片金色描边；点亮：原色 */
+.species-block .sp-badge img { width: 52px; height: 58px; object-fit: contain; filter: grayscale(1); opacity: .45; }
+.species-block .is-near .sp-badge img { filter: grayscale(1) brightness(.85); opacity: .9; }
 .species-block .is-got .sp-badge img { filter: none; opacity: 1; }
+.species-block .sp-lock { position: absolute; right: -2px; bottom: 2px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: var(--ink-2); color: #fff; box-shadow: 0 0 0 2px var(--surface); }
+.species-block .sp-lock .i { width: 12px; height: 12px; }
+.species-block .sp-clue.is-locked { background: rgba(23, 51, 45, .04); }
+.species-block .sp-clue.is-locked .t b { color: var(--ink-2); }
+.species-block .sp-clue.is-near { background: #fffaf0; box-shadow: inset 0 0 0 1.5px #c9a04b; }
+@media (prefers-reduced-motion: no-preference) {
+  .species-block.is-hunting .sp-clue.is-near .btn-primary { animation: hl-glow 2.6s ease-in-out infinite; }
+}
 .species-block .t { flex: 1; min-width: 0; }
 .species-block .t b { display: block; font-size: 14px; font-weight: 600; }
 .species-block .t p { margin: 4px 0 8px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
