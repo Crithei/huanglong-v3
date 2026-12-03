@@ -118,14 +118,15 @@
       return;
     }
     el.innerHTML = `<div class="map-mode" role="radiogroup" aria-label="地图显示方式">${MODES.map(([m, t]) =>
-      `<button type="button" role="radio" aria-checked="${S.mapMode === m}" data-act="map-mode" data-mode="${m}">${t}</button>`).join('')}</div>`;
+      `<button type="button" role="radio" aria-checked="${S.mapMode === m}" data-act="map-mode" data-mode="${m}">${t}</button>`).join('')}</div>
+`;
   }
 
   HL.renderMap = () => {
     const el = $('#map');
     if (!el.clientWidth || !el.clientHeight) return;
     if (!el.querySelector('.map-schematic')) {
-      el.innerHTML = '<div class="map-real" hidden></div><div class="map-schematic"></div><div class="map-tools"></div>';
+      el.innerHTML = `<div class="map-real" hidden></div><div class="map-schematic"></div><div class="map-tools"></div>${HL.loc && !HL.loc.demo ? `<button class="map-me" type="button" data-act="loc-me" aria-label="我的位置">${HL.icon('pin')}</button>` : ''}`; // 右上角「我的位置」，见 features/locate.js
     }
     const real = el.querySelector('.map-real'), sch = el.querySelector('.map-schematic');
     /* 先切换显隐再画：腾讯地图要在容器可见、有尺寸时创建 */

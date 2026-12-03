@@ -138,3 +138,64 @@
 .species-block .t b { display: block; font-size: 14px; font-weight: 600; }
 .species-block .t p { margin: 4px 0 8px; font-size: 13px; line-height: 1.55; color: var(--ink-2); }
 .species-block .btn-sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+
+/* 定位状态一行（features/locate.js 的 HL.locLine），在打卡按钮上面 */
+.loc-line { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; margin: 16px 0 -4px; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; background: rgba(23, 51, 45, .05); color: var(--ink-2); }
+.loc-line .btn-sm { min-height: 32px; padding: 0 12px; font-size: 12.5px; }
+.loc-line .btn-sm .i { width: 14px; height: 14px; }
+.loc-line.is-ok { background: rgba(76, 195, 194, .16); color: var(--deep); font-weight: 600; }
+.loc-line.is-far { background: #f6efd9; color: #6b4f15; }
+.loc-line.is-bad { background: #fbefe9; color: #8a3b22; }
+/* 地图右上角「我的位置」（右下角留给数字人入口） */
+.map-me { position: absolute; z-index: 2; right: 12px; top: 12px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(250, 252, 250, .96); color: #2f80ed; box-shadow: 0 4px 12px rgba(15, 38, 33, .2); pointer-events: auto; }
+.map-me .i { width: 20px; height: 20px; }
+
+/* 沿途设施顶部的提醒（样式和文创的概念说明同款） */
+.fac-note { margin: 0 0 12px; }
+
+/* 我的路线：进度圆环 + 下一站 */
+.rt-progress { display: flex; align-items: center; gap: 16px; margin: 4px 0 10px; }
+.rt-ring { --p: 0; flex: none; width: 84px; height: 84px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, var(--surface) 76%, transparent 78%), conic-gradient(var(--deep) calc(var(--p) * 1%), rgba(23, 51, 45, .1) 0); }
+.rt-ring b { font: 600 26px/1 var(--serif); color: var(--ink); }
+.rt-ring small { font-size: 11px; color: var(--ink-2); }
+.rt-pt { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.rt-pt b { font: 600 17px/1.3 var(--serif); }
+.rt-pt span { font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.rt-pt .btn-sm { margin-top: 4px; min-height: 34px; padding: 0 14px; font-size: 13px; }
+/* 十四站的小格子：打过卡的上色，下一站描边，只路过的变淡 */
+.rt-track { display: flex; gap: 3px; margin: 0 0 16px; }
+.rt-track i { flex: 1; height: 8px; border-radius: 4px; background: rgba(23, 51, 45, .1); }
+.rt-track i.is-done { background: var(--c); }
+.rt-track i.is-off { opacity: .45; }
+.rt-track i.is-next { box-shadow: 0 0 0 2px var(--deep); }
+/* 游览小结 */
+.rt-summary { padding: 14px 16px; border-radius: 16px; background: #f6efd9; }
+.rt-summary h3 small { margin-left: 6px; font: 400 11.5px var(--sans, inherit); color: #8a7a58; }
+.rt-summary p { margin: 6px 0 0; font-size: 14px; line-height: 1.75; color: #4a3f2a; }
+.rt-summary b { color: #6b4f15; }
+.rt-summary .btn-sm { margin-top: 10px; min-height: 34px; padding: 0 14px; font-size: 13px; }
+/* 图文路线：左边一条竖线串起每一站 */
+.rt-h { margin: 22px 0 8px; font: 600 16px var(--serif); }
+.rt-list { position: relative; margin: 0; padding: 0; list-style: none; }
+.rt-list::before { content: ""; position: absolute; left: 13px; top: 14px; bottom: 14px; width: 2px; background: rgba(23, 51, 45, .12); }
+.rt-stop { position: relative; display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+.rt-dot { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; font: 600 12px var(--serif); color: var(--ink-2); background: var(--surface); box-shadow: inset 0 0 0 2px rgba(23, 51, 45, .15); }
+.rt-dot .i { width: 14px; height: 14px; }
+.rt-stop.is-done .rt-dot { background: var(--deep); color: #fff; box-shadow: none; }
+.rt-stop.is-next .rt-dot { box-shadow: inset 0 0 0 2px var(--deep), 0 0 0 4px rgba(76, 195, 194, .25); color: var(--deep); }
+.rt-card { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 14px; text-align: left; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+.rt-card img, .rt-ph { flex: none; width: 64px; height: 52px; border-radius: 10px; object-fit: cover; background: var(--c); }
+.rt-card .t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.rt-card b { font-size: 15px; font-weight: 600; line-height: 1.35; }
+.rt-card small { font-size: 12px; color: var(--ink-2); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.rt-card .meta { font-size: 11.5px; color: var(--ink-2); opacity: .85; }
+.rt-card em { margin-left: 6px; font-style: normal; }
+.next-tag { padding: 1px 7px; border-radius: 999px; background: var(--deep); color: #fff; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.rt-stop.is-off .rt-card { opacity: .6; }
+.rt-stop .toggle { flex: none; }
+/* 按条件排路线收进折叠 */
+.rt-plan { margin-top: 18px; padding: 10px 14px; border-radius: 14px; background: rgba(23, 51, 45, .04); }
+.rt-plan summary { display: flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; color: var(--deep); list-style: none; }
+.rt-plan summary::-webkit-details-marker { display: none; }
+.rt-plan summary .i { width: 16px; height: 16px; }

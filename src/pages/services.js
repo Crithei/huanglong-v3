@@ -5,6 +5,9 @@
   'use strict';
   const { $, esc, icon, tidy, S, idx, data: D } = HL;
 
+  /* 没有内部去向（go）也没有外部链接（url）的入口，就是还没做好的功能：置灰、写「待开放」 */
+  const soon = c => !c.go && !HL.safeUrl(c.url || '');
+
   function render() {
     const groups = D.cards.services;
     const act = HL.active();
@@ -27,12 +30,11 @@
         <section class="sec" aria-label="${esc(g.title)}">
           <div class="sec-h"><h2>${esc(g.title)}</h2></div>
           <ul class="rows">
-            ${g.items.filter(c => !c.featured).map(c => HL.row({ act: 'card', id: c.id, icon: c.icon, title: c.title, sub: tidy(c.subtitle) })).join('')}
+            ${g.items.filter(c => !c.featured).map(c => HL.row({ act: 'card', id: c.id, icon: c.icon, title: c.title, sub: tidy(c.subtitle), soon: soon(c) })).join('')}
           </ul>
         </section>`).join('')}
-      <p class="slot" style="margin:18px 20px 0">这一页留给组员作品继续加入：科普视频、专业演示、小游戏和数字人作品，按上面三组归类。</p>
 
-      <header class="mine-head records-head" id="records"><div><h2>我的记录</h2><p>路线进度和收藏，存在这台手机上，不上传</p></div>
+      <header class="mine-head records-head" id="records"><div><h2>我的记录</h2><p>路线进度和收藏存在这台手机上；只匿名统计次数，见页面最下方</p></div>
         <svg class="progress-ring" viewBox="0 0 68 68" role="img" aria-label="路线打卡 ${got} / ${act.length}">
           <circle cx="34" cy="34" r="28" stroke="rgba(23,51,45,.1)"/>
           <circle cx="34" cy="34" r="28" stroke="var(--gold)" stroke-linecap="round" stroke-dasharray="${(C * pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 34 34)"/>
@@ -66,10 +68,12 @@
       <section class="sec" aria-labelledby="h-more">
         <div class="sec-h"><h2 id="h-more">旅行记录</h2></div>
         <ul class="rows">
-          ${D.cards.mine.map(c => HL.row({ act: 'card', id: c.id, icon: c.icon, title: c.title, sub: tidy(c.subtitle) })).join('')}
+          ${D.cards.mine.map(c => HL.row({ act: 'card', id: c.id, icon: c.icon, title: c.title, sub: tidy(c.subtitle), soon: soon(c) })).join('')}
         </ul>
       </section>
 
+      <p class="note privacy-note">关于本站：本站由项目团队制作，<b>不是黄龙景区官方平台</b>。门票、开放时间、交通和管制信息请以景区官方发布和现场公告为准；高原上身体不适请及时就医或联系景区工作人员。</p>
+      <p class="note privacy-note">关于数据：打卡、收藏、录音和你写的内容都只存在这台手机上。为了改进景区服务，我们会<b>匿名</b>统计一些次数，比如每个景点有多少人打卡、哪些互动有人玩、哪些文创有人想要；不记录你的位置轨迹、录音、手写内容，也不记录手机号、设备号等能认出你的信息。定位只在这台手机上用来判断你是否到站，不会上传。浏览器开启「请勿跟踪」时不统计。</p>
       <button class="danger-link" type="button" data-act="reset">清空本机记录</button>`;
   }
 

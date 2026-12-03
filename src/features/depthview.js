@@ -177,7 +177,7 @@
     const p = HL.idx.product[pid], v = p && p.variants && p.variants[i];
     if (!v || !v.scene || !v.fg || !v.bg) return;
     show({ head: '立体检视 · 文创商店', title: `${p.title} · ${v.label}`, sub: '手持效果图', src: v.scene, layers: { fg: v.fg, bg: v.bg, near: .012, far: .05 },
-      credit: '设计效果图，实物以上架时为准' });
+      credit: '概念设计效果图，暂未生产和销售' });
   };
   HL.act('scene-view', el => HL.depthView.openScene(el.dataset.id));
 

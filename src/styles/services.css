@@ -8,3 +8,9 @@
 .alert-band b { display: block; font: 600 16px/1.35 var(--serif); }
 .alert-band span { display: block; font-size: 13px; color: var(--ink-2); }
 .slot { margin-top: 4px; padding: 12px 0; border-top: 1px dashed rgba(23, 51, 45, .25); font-size: 13px; color: var(--ink-2); }
+
+/* 还没做好的入口：整行变灰，图标去色，右边一枚「待开放」；点开仍能看说明 */
+.row.is-soon { opacity: .55; }
+.row.is-soon .ico { filter: grayscale(1); }
+.row.is-soon .t b { color: var(--ink-2); font-weight: 500; }
+.soon-tag { flex: none; padding: 2px 9px; border-radius: 999px; background: rgba(23, 51, 45, .08); color: var(--ink-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }

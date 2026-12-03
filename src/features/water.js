@@ -420,11 +420,15 @@
   });
   /* 章节页里的到站打卡：和本站攻略的「到站打卡」写同一份记录 */
   HL.act('water-checkin', el => {
-    const sid = el.dataset.id, before = HL.store.snapshot();
+    const sid = el.dataset.id;
+    if (S.visited.includes(sid) || !HL.loc) checkin(sid); else HL.loc.want(sid, () => checkin(sid)); // 要核对定位，见 features/locate.js
+  });
+  function checkin(sid) {
+    const before = HL.store.snapshot();
     if (!S.visited.includes(sid)) S.visited = [...S.visited, sid];
     HL.store.save(); HL.renderAll(); renderGame();
     HL.toast(`收下「${stationName(sid)}」印章，解锁「${NAMES[S.water.active]}」`, { label: '撤销', fn: () => HL.store.restore(before) });
-  });
+  }
 
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelDrag(); HL.store.save(); } });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => HL.waterRefresh());

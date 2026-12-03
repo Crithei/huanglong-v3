@@ -22,7 +22,7 @@ HL.data.birds = {
     "facts": [["220 米", "全长"], ["8 处", "特色节点"], ["20–30 分钟", "建议游览"], ["3230–3250 米", "海拔"]],
     "altitude": 3240
   },
-  "pano": {"src": "assets/sound/3d/pano-blur.webp", "note": "占位全景：用栈道实拍拼接、模糊而成，拿到 360° 实拍后替换。鸟的位置按习性示意，不是实测。", "start": 0, "spots": [{"stop": "s1", "yaw": -70, "pitch": -4, "hint": "林下灌丛"}, {"stop": "s3", "yaw": 0, "pitch": 26, "hint": "冷杉树冠"}, {"stop": "s2", "yaw": 70, "pitch": -20, "hint": "溪边石滩"}, {"stop": "s4", "yaw": 145, "pitch": -16, "hint": "溪流岩石"}, {"stop": "s5", "yaw": -145, "pitch": -12, "hint": "急流边的石头"}]},
+  "pano": {"src": "assets/sound/3d/pano-blur.webp", "note": "全景用栈道实拍拼接、模糊处理而成，不是 360° 实拍；鸟的位置按习性示意，不是实测。", "start": 0, "spots": [{"stop": "s1", "yaw": -70, "pitch": -4, "hint": "林下灌丛"}, {"stop": "s3", "yaw": 0, "pitch": 26, "hint": "冷杉树冠"}, {"stop": "s2", "yaw": 70, "pitch": -20, "hint": "溪边石滩"}, {"stop": "s4", "yaw": 145, "pitch": -16, "hint": "溪流岩石"}, {"stop": "s5", "yaw": -145, "pitch": -12, "hint": "急流边的石头"}]},
   "nodes": [
     { "id": "entry", "name": "入口展牌", "img": "assets/sound/entry.webp", "photos": ["assets/sound/real/entry.webp", "assets/sound/real/trail-1.webp"], "line": "三米高的立牌，顶上一只收集声波的听筒", "detail": "米黄底、深绿图案的立牌立在木栈道起点。牌面写着栈道名和建议游览时长，旁边的展板讲什么是声纹、为什么要监测。" },
     { "id": "boards", "name": "科普展牌", "img": "assets/sound/boards.webp", "photos": ["assets/sound/real/pillar-1.webp", "assets/sound/real/pillar-2.webp", "assets/sound/real/trail-2.webp"], "line": "五块展牌，各讲一种鸟，带鸣声二维码", "detail": "五块展牌介绍鸣声排名前五的鸟：生境、迁徙、食性、繁殖和鸣声。每块都有一个鸣声二维码，可以把黄龙的声纹带回家。" },

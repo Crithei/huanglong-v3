@@ -5,10 +5,11 @@
 
   /* 列表行：服务入口、设施、收藏都用它。
      opts: { act, id, icon, ico（自定义图标区 HTML）, icoCls, icoStyle, title, sub, end（右侧文字）, chev, focus } */
-  HL.row = o => `<li><button class="row${o.focus ? ' is-focus' : ''}" type="button" data-act="${o.act}" data-id="${esc(o.id)}">
+  /* o.soon：功能还没做好，整行置灰，右边写「待开放」（服务页用） */
+  HL.row = o => `<li><button class="row${o.focus ? ' is-focus' : ''}${o.soon ? ' is-soon' : ''}" type="button" data-act="${o.act}" data-id="${esc(o.id)}"${o.soon ? ` aria-label="${esc(o.title)}，待开放"` : ''}>
     <span class="ico${o.icoCls ? ' ' + o.icoCls : ''}"${o.icoStyle ? ` style="${o.icoStyle}"` : ''}>${o.ico || icon(o.icon)}</span>
     <span class="t"><b>${esc(o.title)}</b><span>${esc(o.sub)}</span></span>
-    ${o.end ? `<span class="end">${esc(o.end)}</span>` : ''}${o.chev === false ? '' : icon('chev', 'i chev')}</button></li>`;
+    ${o.soon ? '<span class="soon-tag">待开放</span>' : o.end ? `<span class="end">${esc(o.end)}</span>` : ''}${o.chev === false || o.soon ? '' : icon('chev', 'i chev')}</button></li>`;
 
   /* 景点照片署名：CC 协议要求署名，有原图页面就做成链接 */
   HL.photoCredit = s => {

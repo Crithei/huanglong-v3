@@ -22,7 +22,8 @@
   /* 与 styles/base.css 的 .fac-* 保持一致 */
   const FAC_COLOR = { toilet: '#3c8fa0', supply: '#b98a2f', medical: '#c0584a', transit: '#5d6fa8', visitor: '#2f7d5b' };
 
-  const rm = HL.realMap = { status: 'idle', reason: '', message: '', render, ping, setMode };
+  const rm = HL.realMap = { status: 'idle', reason: '', message: '', render, ping, setMode, setMe };
+  let me = null; // 「我的位置」：[经度, 纬度]（GCJ-02），由 features/locate.js 传进来
   let map = null, box = null, layer = {}, styles = {}, fitted = false;
 
   const ll = loc => new TMap.LatLng(loc[1], loc[0]);
@@ -128,6 +129,9 @@
       geometries: [{ id: 'trail', styleId: 'trail', paths: ST.map(s => ll(s.loc)) }],
     });
     layer.points = new TMap.MultiMarker({ map, styles: {}, geometries: [] });
+    layer.me = new TMap.MultiMarker({ map, styles: { me: new TMap.MarkerStyle({ width: 26, height: 26, anchor: { x: 13, y: 13 },
+      src: svgSrc('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="#2f80ed" fill-opacity=".2"/><circle cx="13" cy="13" r="6.5" fill="#2f80ed" stroke="#fff" stroke-width="2.5"/></svg>') }) }, geometries: [] });
+    if (me) setMe(me);
     layer.labels = new TMap.MultiLabel({
       map,
       styles: {
@@ -182,6 +186,11 @@
     const status = { center: ll(loc), zoom: Math.max(map.getZoom(), 15) };
     if (reduced()) { map.setCenter(status.center); map.setZoom(status.zoom); }
     else map.easeTo(status, { duration: 500 });
+  }
+
+  function setMe(loc) {
+    me = loc;
+    if (map && layer.me) layer.me.setGeometries([{ id: 'me', styleId: 'me', position: ll(loc), rank: 200 }]);
   }
 
   function setMode(mode) {

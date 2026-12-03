@@ -73,11 +73,12 @@
       </section>
 
       <section class="sec" aria-labelledby="h-shop">
-        <div class="sec-h"><h2 id="h-shop">文创商店</h2><span class="aside">设计效果图</span></div>
+        <div class="sec-h"><h2 id="h-shop">文创商店</h2><span class="aside">概念设计 · 暂未上架</span></div>
+        <p class="concept-note">${icon('info')}<span>这里展示的是文创<b>概念设计效果图</b>，暂未生产和销售，不能下单；实物以后续正式上架为准。点「想要」可以记下你感兴趣的款式。</span></p>
         <div class="shop">
           ${D.cards.products.map(p => `
             <button class="product" type="button" data-act="product" data-id="${p.id}">
-              <div class="media">${HL.productArt(p.id)}</div>
+              <div class="media">${HL.productArt(p.id)}<i class="concept-tag">概念设计</i></div>
               <b>${esc(p.title)}</b><span>${esc(p.subtitle)}</span>
             </button>`).join('')}
         </div>

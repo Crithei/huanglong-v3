@@ -126,6 +126,7 @@
   HL.splatFromUrl = () => {
     const params = new URLSearchParams(location.search);
     if (params.get('splat') !== 'test') return;
+    if (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) return; // 场景文件只在本机，线上不开这个测试页
     params.delete('splat');
     history.replaceState(null, '', location.pathname + (params.toString() ? '?' + params : '') + location.hash);
     open();

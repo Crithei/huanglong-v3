@@ -15,6 +15,7 @@
    对外：HL.soundRender()（互动页调用）、HL.openSoundStop(id, 来自扫码?)、HL.sonogram(站, 选项)、HL.soundHint(站)。 */
 (() => {
   'use strict';
+  const DEMO = new URLSearchParams(location.search).has('demo'); // 汇报演示时才给「模拟碰一碰」
   const { $, esc, icon, S, idx } = HL;
   const B = HL.data.birds, STOPS = B.stops, T = B.trail, SC = B.science;
   const byId = id => STOPS.find(s => s.id === id);
@@ -180,7 +181,9 @@
           <span class="hb-stamp${q ? ' is-on' : ''}"><b>认</b><small>${q ? '认出声纹' : '认声纹'}</small></span>
           <span class="hb-stamp${quiet ? ' is-on' : ''}"><b>静</b><small>${quiet ? '安静半分钟' : '半分钟'}</small></span></div>
         ${note ? `<p class="hb-note">「${esc(note)}」</p>` : ''}
-        <button class="hb-open" type="button" data-act="${got ? 'sound-stop' : 'sound-scan'}" data-id="${s.id}">${got ? '打开这一站' : '原型：模拟碰一碰'}</button>`);
+        ${got ? `<button class="hb-open" type="button" data-act="sound-stop" data-id="${s.id}">打开这一站</button>`
+          : DEMO ? `<button class="hb-open" type="button" data-act="sound-scan" data-id="${s.id}">演示：模拟碰一碰</button>`
+          : `<p class="hb-howto">到栈道第 ${s.no} 块展牌前，用手机碰一碰牌上的芯片或扫二维码，就能把它贴进手册</p>`}`);
       add('birds', 'hb-life', `${run(`四 · 五鸟 · ${s.bird}`)}
         <div class="lf-head">${cut(s, 'lf-cut')}<div><h4>它的生活</h4><div class="swatch">${s.colors.map(c => `<span style="background:${c}"></span>`).join('')}</div></div></div>
         <p class="hb-p">${esc(s.look)}</p>
@@ -237,7 +240,7 @@
     const which = S.sound.book === 'collect' ? 'collect' : 'guide';
     document.querySelectorAll('.hb-switch button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === which)));
     const credit = $('#sound-credit');
-    if (credit) credit.textContent = which === 'guide' ? B.credit : '声景手册是本项目的原型设计；分类是按频谱特征粗略判断的，不是 AI 识别。研究数据引自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册。';
+    if (credit) credit.textContent = which === 'guide' ? B.credit : '声景手册是本项目设计的互动；分类是按频谱特征粗略判断的，不是 AI 识别。研究数据引自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册。';
     if (which === 'collect') { HL.bankRender(); return; }
     book.render(host);
     const cnt = $('#play-sound-count');

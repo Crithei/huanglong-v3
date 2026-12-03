@@ -129,3 +129,13 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* 底栏「互动」是亮点：手指和其他图标同色，指尖冒出三颗彩色星星（src/pages/play.js 记录有没有点进去过）。
+   没点进去过时星星一闪一闪，看过以后静止。 */
+.tab-tap .tab-star { transform-box: fill-box; transform-origin: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .app.play-new .tab-tap .tab-star { animation: tab-twinkle 1.8s ease-in-out infinite; }
+  .app.play-new .tab-tap .s2 { animation-delay: .6s; }
+  .app.play-new .tab-tap .s3 { animation-delay: 1.2s; }
+}
+@keyframes tab-twinkle { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.55) rotate(45deg); opacity: .55; } }

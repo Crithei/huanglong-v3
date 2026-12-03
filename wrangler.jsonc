@@ -11,5 +11,9 @@
   "routes": [
     { "pattern": "huanglong.nyxal.site", "custom_domain": true }
   ],
-  "workers_dev": true
+  "workers_dev": true,
+  // Workers 日志：在 Cloudflare 后台「Observability」里看每个请求（数字人代理、地图代理、统计接口的报错）
+  "observability": { "enabled": true },
+  // 匿名统计的计数存在 D1（2026-12-03 在后台建的 huanglong-stats），见 worker/index.js 的 /api/e
+  "d1_databases": [{ "binding": "DB", "database_name": "huanglong-stats", "database_id": "965a6364-6617-43d9-924e-328c90a62de1" }]
 }

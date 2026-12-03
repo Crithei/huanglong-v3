@@ -66,7 +66,7 @@
     return `${flip ? flipCard(p, v[0]) : main}
       ${v.length > 1 ? `<div class="variants" role="group" aria-label="款式">${v.map((x, i) =>
         `<button type="button" data-act="product-variant" data-pid="${esc(p.id)}" data-i="${i}" data-src="${esc(encodeURI(x.img))}" data-alt="${esc(p.title + ' · ' + x.label)}" aria-pressed="${i === 0}"><img src="${esc(encodeURI(x.img))}" alt="" loading="lazy"><span>${esc(x.label)}</span></button>`).join('')}</div>` : ''}
-      <p class="note">商品图为设计效果图，实物以上架时为准。</p>`;
+      <p class="concept-note">${icon('info')}<span>概念设计效果图，暂未生产和销售，实物以后续正式上架为准。</span></p>`;
   };
   HL.act('product-variant', el => {
     el.parentNode.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el)));
@@ -89,11 +89,11 @@
     const p = idx.product[id], on = S.want.includes(id), url = HL.safeUrl(p.url);
     HL.openSheet({
       title: p.title,
-      body: `${p.variants && p.variants.length ? variantsBlock(p) : `<div class="sheet-media square">${HL.productArt(id)}</div>`}<p class="lead">${esc(p.subtitle)}</p>${paras(p.body)}`,
+      body: `${p.variants && p.variants.length ? variantsBlock(p) : `<div class="sheet-media square">${HL.productArt(id)}</div><p class="concept-note">${icon('info')}<span>概念设计效果图，暂未生产和销售，实物以后续正式上架为准。</span></p>`}<p class="lead">${esc(p.subtitle)}</p>${paras(p.body)}`,
       foot: `<div class="sheet-foot">${url
         ? `<a class="btn btn-ghost" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(p.cta || '查看商品')}</a>`
         : p.go && GO[p.go] ? `<button class="btn btn-ghost" type="button" data-act="product-go" data-id="${id}">${icon(GO[p.go].icon)}${p.go === 'play' ? '看我点亮的生灵' : GO[p.go].label}</button>`
-        : '<span class="hint">示意商品，购买入口待接入</span>'}
+        : '<span class="hint">概念设计，暂未上架</span>'}
         <button class="btn ${on ? 'is-on' : 'btn-ghost'}" type="button" data-act="want" data-id="${id}" aria-pressed="${on}">${icon(on ? 'check' : 'heart')}${on ? '已在想要清单' : '想要'}</button></div>`,
     });
     mountCard();
@@ -106,7 +106,7 @@
      go 为 guide 且没有 url 时，直接打开导游对话。 */
   HL.openCard = id => {
     const c = idx.card[id], url = HL.safeUrl(c.url), go = GO[c.go];
-    const hint = c.hint || '作品入口待接入，接入后从这里打开';
+    const hint = c.hint || '这项服务还在准备中，暂未开放';
     if (c.go === 'guide' && !url) return HL.openGuide();
     const btns = [];
     if (go) {

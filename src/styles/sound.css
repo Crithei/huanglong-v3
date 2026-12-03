@@ -193,6 +193,7 @@
 .hb-stamp.is-on { border-style: solid; border-color: #c4553a; color: #b8432c; background: rgba(196, 85, 58, .06); }
 .hb-stamp.is-on b { border-style: solid; background: #c4553a; color: #fff6e6; transform: rotate(-8deg); }
 .hb-note { margin: 6px 0 0; font: italic 12px/1.45 var(--serif); color: #4a5c50; }
+.hb-howto { margin: 8px 0 0; padding: 6px 10px; border-radius: 8px; font-size: 11.5px; line-height: 1.5; color: #6b5a33; background: rgba(201, 160, 75, .14); }
 .hb-open { margin-top: 8px; align-self: flex-start; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #fff; background: #2e6e66; }
 .hb-bird:not(.is-got) .hb-open { background: #c9a04b; }
 

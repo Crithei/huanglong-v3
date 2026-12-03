@@ -77,7 +77,7 @@
             ${tag}${HL.badge3d.mini(sp.img, st, HL.speciesMetal(sp))}<b>${esc(sp.name)}</b><span>${esc(sub)}</span></button>`;
         }).join('')}</div>
       </section>
-      <p class="note" style="margin:16px 20px 0">打卡和线索都是手动记录，不核验位置；徽章只作纪念，不能兑换实物。</p>`;
+      <p class="note" style="margin:16px 20px 0">到站打卡会核对手机定位，离景点约 ${HL.loc ? HL.loc.RADIUS : 200} 米内才算到站；生灵线索由你自己确认。徽章只作纪念，不能兑换实物。</p>`;
     if (HL.speciesPeek) HL.speciesPeek();
   }
 
@@ -100,13 +100,26 @@
       body: `<div class="sheet-media square badge-media"><img src="${esc(b.img)}" alt="${esc(b.reward)}"${b.got ? '' : ' class="is-locked"'}></div>
         <p class="lead">${b.got ? '已获得' : esc(b.progress)}</p><p>${esc(b.description)}</p>
         ${b.goals ? `<ul class="highlights">${b.goals.map(g => `<li>${S.lab.found.includes(g.id) ? '✓ ' : ''}${esc(g.label)}：${esc(g.hint)}</li>`).join('')}</ul>` : ''}
-        <p class="note">打卡是手动记录，不核验位置；徽章只作纪念，不能兑换实物。</p>`,
+        <p class="note">到站打卡会核对手机定位；徽章只作纪念，不能兑换实物。</p>`,
       foot: b.id === 'pool' ? `<div class="sheet-foot"><button class="btn btn-primary" type="button" data-act="lab-open">${icon('pool')}打开彩池实验室</button></div>` : '',
     });
   });
 
   /* 切进来时刷新并让播放器按可见性开始；切走时暂停两个互动 */
-  HL.pages.play = { render, onShow: () => { render(); HL.waterShown(); } };
+  /* 底栏「互动」的亮点标记：一滴水、彩池实验室、手册、生灵都在这一页。
+     图标是指尖冒彩色星星（index.html）；第一次点进来之前星星闪烁，看过以后静止。记在本机。 */
+  const HL_KEY = 'huanglong.v3.playSeen', app = document.querySelector('.app');
+  let seenPlay = false;
+  try { seenPlay = localStorage.getItem(HL_KEY) === '1'; } catch (e) { /* 存不了就每次都提示 */ }
+  if (app) app.classList.add(seenPlay ? 'play-seen' : 'play-new');
+  const markPlaySeen = () => {
+    if (!app || seenPlay) return;
+    seenPlay = true; app.classList.replace('play-new', 'play-seen');
+    try { localStorage.setItem(HL_KEY, '1'); } catch (e) { /* 忽略 */ }
+  };
+  if (S.page === 'play') markPlaySeen();
+
+  HL.pages.play = { render, onShow: () => { render(); HL.waterShown(); markPlaySeen(); } };
   const setPage = HL.setPage;
   HL.setPage = p => { setPage(p); if (p !== 'play') { HL.waterShown(); HL.labPause(); } };
 })();
