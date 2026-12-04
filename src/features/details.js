@@ -16,6 +16,7 @@
     guide: { label: '问问导游', icon: 'guide', run: () => HL.openGuide() },
     water: { label: '开始一滴水的旅程', icon: 'drop', run: () => HL.goTour('water') },
     lab: { label: '打开彩池实验室', icon: 'pool', run: () => HL.openLab() },
+    feedback: { label: '写反馈', icon: 'chat', run: () => HL.openFeedback() },
   };
   HL.GO = GO;
 
@@ -108,6 +109,7 @@
     const c = idx.card[id], url = HL.safeUrl(c.url), go = GO[c.go];
     const hint = c.hint || '这项服务还在准备中，暂未开放';
     if (c.go === 'guide' && !url) return HL.openGuide();
+    if (c.go === 'feedback' && !url) return HL.openFeedback();
     const btns = [];
     if (go) {
       const label = url ? go.label : (c.cta || go.label);

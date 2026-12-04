@@ -34,7 +34,7 @@ def load_data(name):
 
 
 # 卡片 go 字段可用的内部去向，与 src/features/details.js 的 GO 保持一致。
-GO = {"", "home", "tour", "play", "services", "records", "facilities", "medical", "guide", "water", "lab"}
+GO = {"", "home", "tour", "play", "services", "records", "facilities", "medical", "guide", "water", "lab", "feedback"}
 FAC_TYPES = {"toilet", "supply", "medical", "transit", "visitor"}
 CARD_FIELDS = ["id", "kind", "title", "subtitle", "body", "go", "cta", "url", "author"]
 

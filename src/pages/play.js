@@ -36,7 +36,8 @@
         ${HL.discoverSection ? HL.discoverSection() : ''}
       </section>
 
-      <div id="play-collect"></div>`;
+      <div id="play-collect"></div>
+      ${HL.fbCta('all', '这些互动好玩吗？哪里看不懂？')}`;
     HL.waterMount(); HL.labMount();
   }
 

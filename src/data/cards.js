@@ -84,11 +84,23 @@ HL.data.cards = {
           "id": "service-help",
           "kind": "service",
           "title": "咨询与帮助",
-          "subtitle": "游客中心 · 联系 · 反馈",
-          "body": "集中展示游客中心、景区咨询、问题反馈与求助入口。",
+          "subtitle": "游客中心 · 联系 · 求助",
+          "body": "集中展示游客中心、景区咨询与求助入口。",
           "icon": "help",
           "go": "",
           "cta": "查看联系方式",
+          "url": "",
+          "author": ""
+        },
+        {
+          "id": "service-feedback",
+          "kind": "service",
+          "title": "意见反馈",
+          "subtitle": "给各个功能打分 · 说说哪里不好用",
+          "body": "选一块功能打个分，写几句感受，匿名发给项目团队。",
+          "icon": "chat",
+          "go": "feedback",
+          "cta": "写反馈",
           "url": "",
           "author": ""
         }

@@ -1,0 +1,25 @@
+/* 游客反馈弹层和页面里的反馈入口（src/features/feedback.js） */
+.fb-sheet .lead { margin-bottom: 14px; }
+.fb-block { display: block; margin: 0 0 16px; }
+.fb-block h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--ink); }
+.fb-block h3 small { font-weight: 400; color: var(--muted, #6b7f78); margin-left: 4px; }
+.fb-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(23, 51, 45, .16); background: #fff; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
+.fb-chip[aria-pressed="true"] { background: var(--deep, #17332d); border-color: var(--deep, #17332d); color: #fff; }
+.fb-stars { display: flex; align-items: center; gap: 4px; }
+.fb-stars button { width: 40px; height: 40px; padding: 4px; border: 0; background: none; cursor: pointer; border-radius: 10px; }
+.fb-stars svg { width: 100%; height: 100%; fill: rgba(23, 51, 45, .12); transition: fill .15s, transform .15s; }
+.fb-stars button.is-on svg { fill: #e9b949; }
+.fb-stars button:active svg { transform: scale(.85); }
+.fb-star-t { margin-left: 8px; font-size: 13px; color: var(--muted, #6b7f78); }
+.fb-text { position: relative; }
+.fb-text textarea { width: 100%; box-sizing: border-box; padding: 10px 12px 22px; border-radius: 12px; border: 1px solid rgba(23, 51, 45, .16); background: #fff;
+  font: inherit; font-size: 14px; line-height: 1.6; color: var(--ink); resize: vertical; }
+.fb-text textarea:focus { outline: 2px solid rgba(76, 195, 194, .5); outline-offset: 1px; }
+.fb-n { position: absolute; right: 10px; bottom: 8px; font-size: 11px; color: var(--muted, #6b7f78); }
+.fb-sheet .note { font-size: 12px; }
+
+.fb-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 8px 20px 24px; padding: 12px 14px; border-radius: 14px;
+  background: rgba(233, 185, 73, .12); font-size: 13px; color: var(--ink); }
+.fb-cta .btn { flex: none; }
+#panel-body .fb-cta { margin: 14px 0 4px; }

@@ -156,7 +156,8 @@
           <button class="btn btn-ghost" type="button" data-act="ask" data-q="走不动了，少走一点">${icon('chat')}请导游帮我减站</button>
           ${S.off.length ? `<button class="btn btn-ghost" type="button" data-act="restore-route">全部细看</button>` : ''}
         </div></details>
-      <p class="note">停留时间来自${esc(D.meta.source.pois)}，只作安排参考。右边的开关可以把某一站改成只路过。</p>`;
+      <p class="note">停留时间来自${esc(D.meta.source.pois)}，只作安排参考。右边的开关可以把某一站改成只路过。</p>
+      ${HL.fbCta('tour', '路线和打卡用起来顺手吗？')}`;
   }
   /* 请导游写游记：把此刻的记录交给数字人，用它的口吻写一段 */
   HL.act('route-story', () => {
