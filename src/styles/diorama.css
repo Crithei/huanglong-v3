@@ -1,0 +1,35 @@
+/* 立体徽章检视器（src/features/diorama.js） */
+.dz { position: relative; width: min(78vw, 320px); aspect-ratio: 1; margin: 8px auto 18px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.dz-stage { position: absolute; inset: 0; perspective: 900px; cursor: grab; z-index: 2; }
+.dz-obj { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.dz-l { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; will-change: transform; }
+.dz-l:first-child { filter: saturate(1.04); }
+.dz-light { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: screen; pointer-events: none; }
+.dz-light.is-full { mix-blend-mode: normal; transform: scale(1.02); }   /* 单张原图：着色后的成品直接盖在原图上，和图一样放大 2% */
+/* 没有 WebGL 时的退路：一道跟着倾斜滑动的宽高光，用最外层（金边）的形状做蒙版 */
+.dz-glare { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; mix-blend-mode: soft-light; opacity: .55;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 40%), rgba(255, 255, 255, .9), rgba(255, 255, 255, 0) 42%); }
+.dz:not(.no-gl) .dz-glare { opacity: .22; }
+.dz.is-sticker:not(.no-gl) .dz-glare { opacity: .3; }
+/* 贴纸不是圆的：镭射反光按贴纸本身的外形遮住，不溢出到外面 */
+.dz.is-sticker .dz-glare { mix-blend-mode: color-dodge; opacity: .35; border-radius: 0; transform: scale(1.02);
+  -webkit-mask: var(--shape) center / contain no-repeat; mask: var(--shape) center / contain no-repeat;
+  background: linear-gradient(115deg, transparent 20%, rgba(255, 120, 200, .55) calc(var(--gx, 50%) - 12%), rgba(120, 230, 255, .6) var(--gx, 50%), rgba(255, 240, 120, .55) calc(var(--gx, 50%) + 12%), transparent 80%); }
+.dz-fx { position: absolute; inset: -14%; width: 128%; height: 128%; pointer-events: none; }
+.dz-back { z-index: 1; }
+.dz-front { z-index: 3; }
+.dz-shadow { position: absolute; left: 14%; right: 14%; bottom: -7%; height: 9%; border-radius: 50%; z-index: 0;
+  background: radial-gradient(closest-side, rgba(23, 51, 45, .32), rgba(23, 51, 45, 0)); filter: blur(2px); }
+.dz.is-locked .dz-l { filter: grayscale(1) contrast(.8) brightness(1.08); opacity: .55; }
+.dz.is-locked .dz-light { opacity: .35; }
+.dz.is-locked .dz-light.is-full { display: none; }
+
+/* 格子里的单张合成图 */
+.dz-thumb { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 3px 4px rgba(23, 51, 45, .25)); }
+.dz-thumb.is-locked { filter: grayscale(1) contrast(.7) brightness(1.15); opacity: .45; }
+.stamp.is-got .dz-thumb, .badge.is-got .dz-thumb { animation: dz-shine 5s ease-in-out infinite; }
+@keyframes dz-shine { 0%, 80%, 100% { filter: drop-shadow(0 3px 4px rgba(23, 51, 45, .25)); } 88% { filter: drop-shadow(0 3px 4px rgba(23, 51, 45, .25)) brightness(1.18) saturate(1.1); } }
+@media (prefers-reduced-motion: reduce) { .stamp.is-got .dz-thumb, .badge.is-got .dz-thumb { animation: none; } }
+.dz-cap { text-align: center; margin: 0 0 6px; }
+.dz-cap b { display: block; font-size: 17px; }
+.dz-cap small { color: var(--muted, #6b7f78); font-size: 12px; }

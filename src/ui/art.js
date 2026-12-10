@@ -81,7 +81,8 @@
 
 
   /* 印章：有 v1 手绘章（stations.js 的 stamp）就用图，未收下时由样式变灰；其余用代码画的圆章 */
-  HL.stampArt = (st, got) => st.stamp
+  HL.stampArt = (st, got) => HL.dz && HL.dz.has(st.id) ? HL.dz.thumb(st.id, got) // 有立体徽章素材的站用它的缩略图（features/diorama.js）
+    : st.stamp
     ? `<img class="stamp-art${got ? '' : ' is-locked'}" src="${HL.esc(st.stamp)}" alt="" loading="lazy" decoding="async">`
     : got
     ? `<svg viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="28" fill="none" stroke="#c9a04b" stroke-width="2.5"/><circle cx="31" cy="31" r="24" fill="${st.tint}"/><path d="M15 27q8-6 16 0t16 0M15 35q8-6 16 0t16 0M17 43q7-5 14 0t14 0" stroke="#fafcfa" stroke-width="2.2" fill="none"/><circle cx="31" cy="31" r="24" fill="none" stroke="rgba(23,51,45,.35)" stroke-width="1"/></svg>`

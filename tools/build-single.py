@@ -25,7 +25,8 @@ if check.returncode:
 # assets/ 下（含子文件夹：photos、stamps、badges、guide）的图片转成 data URI，替换所有文本里的 "assets/…"。
 assets = {}
 mimetypes.add_type("image/webp", ".webp")  # Windows 上的 Python 不一定认识 webp，不登记会被漏掉
-SKIP = os.path.join(ROOT, "assets", "guide", "photos")  # 数字人配图图库约 6 MB，只在云端回答里出现，单文件版用不到
+SKIP = (os.path.join(ROOT, "assets", "guide", "photos"),  # 数字人配图图库约 6 MB，只在云端回答里出现，单文件版用不到
+        os.path.join(ROOT, "assets", "badges3d"))        # 立体徽章约 9 MB，单文件版用回平面印章（见下面 STUB）
 for dirpath, _, files in os.walk(os.path.join(ROOT, "assets")):
     if dirpath.startswith(SKIP):
         continue
@@ -52,8 +53,9 @@ def no_close(text, tag):
 html = read("index.html")
 html = re.sub(r'<link rel="stylesheet" href="([^"]+)">',
               lambda m: "<style>/* %s */\n%s</style>" % (m.group(1), no_close(inline_assets(read(m.group(1))), "style")), html)
+STUB = {"src/data/badges3d.js": "HL.data.badges3d = {};  /* 单文件版不带立体徽章素材，印章和徽章显示平面版 */\n"}
 html = re.sub(r'<script src="([^"]+)"></script>',
-              lambda m: "<script>/* %s */\n%s</script>" % (m.group(1), no_close(inline_assets(read(m.group(1))), "script")), html)
+              lambda m: "<script>/* %s */\n%s</script>" % (m.group(1), no_close(inline_assets(STUB.get(m.group(1)) or read(m.group(1))), "script")), html)
 html = html.replace("<head>", "<head>\n<!-- 由 tools/build-single.py 于 %s 生成，请勿直接修改 -->" % date.today().isoformat(), 1)
 
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

@@ -53,7 +53,7 @@
         <div class="stamps">
           ${ST.map(s => {
             const g = S.visited.includes(s.id);
-            return `<button class="stamp${g ? ' is-got' : ''}" type="button" data-act="select" data-id="${s.id}" aria-label="${esc(s.name)}${g ? '，已收下印章' : '，未打卡'}">${HL.stampArt(s, g)}<span>${esc(s.name)}</span></button>`;
+            return `<button class="stamp${g ? ' is-got' : ''}" type="button" data-act="${g && HL.dz.has(s.id) ? 'stamp-view' : 'select'}" data-id="${s.id}" aria-label="${esc(s.name)}${g ? '，已收下印章' : '，未打卡'}">${HL.stampArt(s, g)}<span>${esc(s.name)}</span></button>`;
           }).join('')}
         </div>
       </section>
@@ -62,7 +62,7 @@
         <div class="sec-h"><h2 id="h-badges">徽章与贴纸</h2><span class="aside">收下 ${badges.filter(b => b.got).length} / ${badges.length}</span></div>
         <div class="badges">${badges.map(b => `
           <button class="badge${b.got ? ' is-got' : ''}" type="button" data-act="badge" data-id="${b.id}" aria-label="${esc(b.reward)}，${b.got ? '已获得' : esc(b.progress)}">
-            <img src="${esc(b.img)}" alt="" loading="lazy" decoding="async"><b>${esc(b.reward)}</b><span>${b.got ? '已获得' : esc(b.progress)}</span></button>`).join('')}
+            ${HL.dz.has(b.id) ? HL.dz.thumb(b.id, b.got) : `<img src="${esc(b.img)}" alt="" loading="lazy" decoding="async">`}<b>${esc(b.reward)}</b><span>${b.got ? '已获得' : esc(b.progress)}</span></button>`).join('')}
         </div>
       </section>
 
@@ -94,16 +94,31 @@
     return [...themes, ...stickers];
   };
 
+  /* 山水护照里收下的印章：打开立体徽章，下面给一个回到这一站的按钮 */
+  HL.act('stamp-view', el => {
+    const s = idx.station[el.dataset.id];
+    HL.openSheet({
+      title: s.name, cls: 'dz-sheet',
+      body: `${HL.dz.html(s.id, { name: `${s.name}印章`, got: true })}
+        <p class="dz-cap"><b>${esc(s.name)}</b><small>${esc(s.area)} · 已收下这枚印章</small></p>
+        <p class="note">拖动或倾斜手机看看光影，轻点会冒星星。徽章只作纪念，不能兑换实物。</p>`,
+      foot: `<div class="sheet-foot"><button class="btn btn-ghost" type="button" data-act="select" data-id="${s.id}">${icon('map')}在地图上看这一站</button></div>`,
+    });
+    HL.dz.mount(document.querySelector('#layer .dz'));
+  });
+
   HL.act('badge', el => {
     const b = HL.badgeStatus().find(x => x.id === el.dataset.id);
     HL.openSheet({
       title: b.reward,
-      body: `<div class="sheet-media square badge-media"><img src="${esc(b.img)}" alt="${esc(b.reward)}"${b.got ? '' : ' class="is-locked"'}></div>
+      body: `${HL.dz.has(b.id) ? HL.dz.html(b.id, { name: b.reward, got: b.got })
+          : `<div class="sheet-media square badge-media"><img src="${esc(b.img)}" alt="${esc(b.reward)}"${b.got ? '' : ' class="is-locked"'}></div>`}
         <p class="lead">${b.got ? '已获得' : esc(b.progress)}</p><p>${esc(b.description)}</p>
         ${b.goals ? `<ul class="highlights">${b.goals.map(g => `<li>${S.lab.found.includes(g.id) ? '✓ ' : ''}${esc(g.label)}：${esc(g.hint)}</li>`).join('')}</ul>` : ''}
         <p class="note">到站打卡会核对手机定位；徽章只作纪念，不能兑换实物。</p>`,
       foot: b.id === 'pool' ? `<div class="sheet-foot"><button class="btn btn-primary" type="button" data-act="lab-open">${icon('pool')}打开彩池实验室</button></div>` : '',
     });
+    HL.dz.mount(document.querySelector('#layer .dz'));
   });
 
   /* 切进来时刷新并让播放器按可见性开始；切走时暂停两个互动 */
