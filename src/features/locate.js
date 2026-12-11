@@ -10,6 +10,7 @@
   const RADIUS = 200, ACC_CAP = 150, FRESH = 2 * 60 * 1000; // 米、米、毫秒：两分钟内的定位才算数
   const KEY = 'huanglong.v3.loc';
   const DEMO = new URLSearchParams(location.search).has('demo');
+  const CHECK = false; // 到站打卡是否核对定位。试用期暂时关闭，任何地方都能打卡；改回 true 即恢复
 
   /* ---------- WGS-84 → GCJ-02（国测局坐标，公开的通用近似算法） ---------- */
   const A = 6378245, EE = 0.00669342162296594323;
@@ -30,7 +31,7 @@
     return 2 * R * Math.asin(Math.sqrt(h));
   };
 
-  const L = HL.loc = { state: 'off', pos: null, acc: 0, at: 0, demo: DEMO, RADIUS };
+  const L = HL.loc = { state: 'off', pos: null, acc: 0, at: 0, demo: DEMO, RADIUS, CHECK };
   let watch = null, pending = null;
   const changed = () => { if (HL.locChanged) HL.locChanged(); };
   const fresh = () => !!L.pos && Date.now() - L.at < FRESH;
@@ -62,7 +63,7 @@
   const allow = () => RADIUS + Math.min(L.acc || 0, ACC_CAP);
   /* 能不能在这一站打卡 */
   L.gate = id => {
-    if (DEMO) return { ok: true };
+    if (DEMO || !CHECK) return { ok: true };
     if (L.state === 'denied') return { ok: false, reason: 'denied' };
     if (!fresh()) return { ok: false, reason: 'nopos' };
     const d = L.distTo(id);
@@ -94,7 +95,7 @@
 
   /* 游览页面板里的一行定位状态，放在打卡按钮上面 */
   HL.locLine = s => {
-    if (DEMO) return '';
+    if (DEMO || !CHECK) return '';
     const d = L.distTo(s.id), n = L.near();
     if (L.state === 'off') return `<div class="loc-line"><span>到站打卡会核对手机定位</span><button class="btn btn-ghost btn-sm" type="button" data-act="loc-start">${HL.icon('pin')}开启定位</button></div>`;
     if (L.state === 'asking' && !L.pos) return '<div class="loc-line is-wait"><span>正在定位…</span></div>';

@@ -78,7 +78,7 @@
             ${tag}${HL.badge3d.mini(sp.img, st, HL.speciesMetal(sp))}<b>${esc(sp.name)}</b><span>${esc(sub)}</span></button>`;
         }).join('')}</div>
       </section>
-      <p class="note" style="margin:16px 20px 0">到站打卡会核对手机定位，离景点约 ${HL.loc ? HL.loc.RADIUS : 200} 米内才算到站；生灵线索由你自己确认。徽章只作纪念，不能兑换实物。</p>`;
+      <p class="note" style="margin:16px 20px 0">${HL.loc && HL.loc.CHECK ? `到站打卡会核对手机定位，离景点约 ${HL.loc.RADIUS} 米内才算到站；` : '走到哪一站，点一下就能打卡；'}生灵线索由你自己确认。徽章只作纪念，不能兑换实物。</p>`;
     if (HL.speciesPeek) HL.speciesPeek();
   }
 
@@ -115,7 +115,7 @@
           : `<div class="sheet-media square badge-media"><img src="${esc(b.img)}" alt="${esc(b.reward)}"${b.got ? '' : ' class="is-locked"'}></div>`}
         <p class="lead">${b.got ? '已获得' : esc(b.progress)}</p><p>${esc(b.description)}</p>
         ${b.goals ? `<ul class="highlights">${b.goals.map(g => `<li>${S.lab.found.includes(g.id) ? '✓ ' : ''}${esc(g.label)}：${esc(g.hint)}</li>`).join('')}</ul>` : ''}
-        <p class="note">到站打卡会核对手机定位；徽章只作纪念，不能兑换实物。</p>`,
+        <p class="note">${HL.loc && HL.loc.CHECK ? '到站打卡会核对手机定位；' : ''}徽章只作纪念，不能兑换实物。</p>`,
       foot: b.id === 'pool' ? `<div class="sheet-foot"><button class="btn btn-primary" type="button" data-act="lab-open">${icon('pool')}打开彩池实验室</button></div>` : '',
     });
     HL.dz.mount(document.querySelector('#layer .dz'));
