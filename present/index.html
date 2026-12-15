@@ -44,6 +44,16 @@
   .tries span { width: 100%; font-size: 12.5px; color: var(--ink-2); }
   .try { min-height: 38px; padding: 0 16px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; }
   .try:hover { background: var(--deep); }
+  /* 试用数据页：几个大数字 + 分项表 */
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
+  .stats div { padding: 12px 14px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); }
+  .stats b { display: block; font: 600 28px/1.2 var(--serif); color: var(--deep); font-variant-numeric: tabular-nums; }
+  .stats small { color: var(--ink-2); font-size: 12.5px; }
+  .tbl { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13.5px; background: var(--surface); border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 1px var(--line); }
+  .tbl th, .tbl td { padding: 8px 14px; text-align: left; vertical-align: top; }
+  .tbl th { width: 5.5em; color: var(--ink); font-weight: 600; white-space: nowrap; }
+  .tbl td { color: var(--ink-2); }
+  .tbl tr + tr > * { border-top: 1px solid var(--line); }
   .notes { margin-top: 22px; padding: 14px 18px; border-radius: 16px; background: #f6efd9; color: #5b4618; font-size: 14px; }
   .notes b { display: block; margin-bottom: 4px; color: #8a6a26; font-size: 12.5px; letter-spacing: .5px; }
   .notes[hidden] { display: none; }
@@ -74,6 +84,7 @@
     h1 { font-size: 26px; }
     .bar { padding: 10px 16px 14px; flex-wrap: wrap; }
     .toc { order: 3; flex-basis: 100%; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 </style>
 </head>
@@ -372,6 +383,29 @@
       apply: h => { closeOverlays(h); h.setPage('home'); },
       passive: true, match: st => plain(st) && st.page === 'home' },
 
+    { nav: '试用数据', kicker: '试用记录 · 12 月 3 日—14 日', title: '试用两周，大家先用了什么',
+      lead: '线上版的匿名使用统计。目前主要是团队和同学在试，量还小，先看趋势。',
+      stats: [['82', '次打开网站'], ['23', '次到站打卡，14 站都有'], ['18', '次问数字人导游'], ['5 星', '收到的第一条反馈']],
+      table: [
+        ['怎么进来', '扫二维码 56 次，碰展牌芯片 19 次，直接打开 7 次'],
+        ['看了哪页', '游览 72 次，互动 56 次，首页 50 次，服务 21 次'],
+        ['玩了什么', '点亮生灵 12 次（10 种都有），打开手册 9 次，栈道贴鸟 5 只，点开文创 3 件'],
+        ['导游形象', '华汐 10 次，兰蕙 4 次，华屿 4 次'],
+      ],
+      points: [
+        ['二维码是主要入口', '近七成的打开来自扫码；芯片集中在栈道 1—5 号牌，说明现场碰一碰能用'],
+        ['大家最先看地图和路线', '游览页切换最多，进沟前的规划是刚需'],
+        ['数字人导游最受欢迎', '除了看页面，用得最多的互动就是问导游'],
+        ['小游戏还没人玩完', '一滴水、彩池实验室、声景手册暂时都是 0 完成，下一步把入口做得更显眼、单局更短'],
+      ],
+      notes: [
+        '数据只按天累计次数，不记录个人、位置和设备；访客人数看 Cloudflare Web Analytics',
+        '12 月 12 日起为了方便试用，暂时取消了打卡的定位限制，所以打卡数不代表真的到过现场',
+        '反馈只有星级没写文字，之后在打星后追问一句「哪里可以更好」',
+      ],
+      apply: h => { closeOverlays(h); h.setPage('home'); },
+      passive: true, match: st => plain(st) && st.page === 'home' },
+
     { nav: '接下来', kicker: '欢迎试用', title: '接下来还会有更多',
       lead: '手机浏览器打开 huanglong.nyxal.site 就能体验；接下来会继续让它更好用。',
       points: [
@@ -394,6 +428,8 @@
       <div class="kicker"><span class="no">${String(cur + 1).padStart(2, '0')} / ${SLIDES.length}</span>${esc(s.kicker)}</div>
       <h1>${esc(s.title)}</h1>
       <p class="lead">${esc(s.lead)}</p>
+      ${s.stats ? `<div class="stats">${s.stats.map(([n, t]) => `<div><b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}</div>` : ''}
+      ${s.table ? `<table class="tbl"><tbody>${s.table.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
       <ul class="points">${s.points.map(([b, t]) => `<li><b>${esc(b)}</b><small>${esc(t)}</small></li>`).join('')}</ul>
       ${s.tries ? `<div class="tries"><span>在左边试试：</span>${s.tries.map(([t], i) => `<button class="try" type="button" data-try="${i}">${esc(t)}</button>`).join('')}</div>` : ''}
       ${s.notes ? `<div class="notes" ${notesOn ? '' : 'hidden'}><b>讲解要点</b><ul>${s.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
