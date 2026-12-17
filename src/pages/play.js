@@ -1,4 +1,4 @@
-/* 互动（底栏第三页）：一滴水的旅程（内嵌播放器）→ 彩池实验室（内嵌）→ 山水护照 → 徽章与贴纸 → 黄龙生灵。
+/* 互动（底栏第三页）：从这里开始（手把手教程入口，features/coach.js）→ 一滴水的旅程（内嵌播放器）→ 彩池实验室（内嵌）→ 山水护照 → 徽章与贴纸 → 黄龙生灵。
    两个科普互动直接在页面里玩，不再进二级页面；打卡得的印章、徽章接在下面，由本机状态即时生成。 */
 (() => {
   'use strict';
@@ -11,18 +11,23 @@
     $('#p-play').innerHTML = `
       <header class="page-head"><h1>边走边玩</h1><p>跟着一滴水，看彩池怎样长出来</p></header>
 
+      <section class="sec" aria-labelledby="h-start">
+        <div class="sec-h"><h2 id="h-start">从这里开始</h2><span class="aside">手指会带着你点</span></div>
+        ${HL.startRow()}
+      </section>
+
       <section class="sec play-sec" aria-labelledby="h-water">
-        <div class="sec-h"><h2 id="h-water">一滴水的旅程</h2><span class="aside" id="play-water-count"></span></div>
+        <div class="sec-h"><h2 id="h-water">一滴水的旅程</h2>${HL.howBtn('water')}<span class="aside" id="play-water-count"></span></div>
         <div class="water-view is-inline" id="water-view"></div>
       </section>
 
       <section class="sec play-sec" aria-labelledby="h-lab">
-        <div class="sec-h"><h2 id="h-lab">彩池实验室</h2><span class="aside" id="play-lab-count"></span></div>
+        <div class="sec-h"><h2 id="h-lab">彩池实验室</h2>${HL.howBtn('lab')}<span class="aside" id="play-lab-count"></span></div>
         <div class="lab-view is-inline" id="lab-view" aria-label="彩池演化实验室"></div>
       </section>
 
       <section class="sec play-sec" aria-labelledby="h-sound">
-        <div class="sec-h"><h2 id="h-sound">听见黄龙</h2><span class="aside" id="play-sound-count"></span></div>
+        <div class="sec-h"><h2 id="h-sound">听见黄龙</h2>${HL.howBtn('bank')}<span class="aside" id="play-sound-count"></span></div>
         <div class="hb-switch" role="tablist" aria-label="选一本手册">
           <button type="button" role="tab" data-act="sound-which" data-v="guide"><b>栈道手册</b><small>认识声纹栈道和五种鸟</small></button>
           <button type="button" role="tab" data-act="sound-which" data-v="collect"><b>声景手册</b><small>沿途录下水、风、鸟和安静</small></button>
@@ -32,7 +37,7 @@
       </section>
 
       <section class="sec play-sec" aria-labelledby="h-discover">
-        <div class="sec-h"><h2 id="h-discover">发现手记</h2><span class="aside" id="play-fx-count"></span></div>
+        <div class="sec-h"><h2 id="h-discover">发现手记</h2>${HL.howBtn('discover')}<span class="aside" id="play-fx-count"></span></div>
         ${HL.discoverSection ? HL.discoverSection() : ''}
       </section>
 
@@ -67,7 +72,7 @@
       </section>
 
       <section class="sec" aria-labelledby="h-species">
-        <div class="sec-h"><h2 id="h-species">黄龙生灵</h2><span class="aside">点亮 ${S.seen.length} / ${SP.length}${nearN ? `<em class="sp-count">${nearN} 个可点亮</em>` : ''}</span></div>
+        <div class="sec-h"><h2 id="h-species">黄龙生灵</h2>${HL.howBtn('species')}<span class="aside">点亮 ${S.seen.length} / ${SP.length}${nearN ? `<em class="sp-count">${nearN} 个可点亮</em>` : ''}</span></div>
         <p class="sec-note">${esc(D.badges.speciesRule)}</p>
         <div class="sp-legend" aria-hidden="true"><span class="is-locked">${icon('lock')}没到站</span><span class="is-near"><i></i>到站了，去找线索</span><span class="is-got"><i></i>已点亮</span></div>
         <div class="badges species">${SP.map(sp => {

@@ -4,8 +4,10 @@
   "name": "huanglong-v3",
   "main": "worker/index.js",
   "compatibility_date": "2026-07-01",
+  // 部署前先合并脚本和样式、生成缓存规则，输出到 dist/web（Windows 上没有 python3 时用 python）
+  "build": { "command": "python3 tools/build-web.py || python tools/build-web.py" },
   "assets": {
-    "directory": ".",
+    "directory": "./dist/web",
     "binding": "ASSETS"
   },
   "routes": [

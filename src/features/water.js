@@ -1,9 +1,9 @@
-/* 一滴水（底栏「互动」页）：水流、溶解、出露、沉积四章互动，到关联景点打卡后解锁，顺序不限。
+/* 一滴水（底栏「互动」页）：水流、溶解、出露、沉积四章互动，第 1 章直接能玩，其余到关联景点打卡后解锁，顺序不限。
    移植自 v1（huanglong-poi-route-prototype 提交 28797c5 的 follow.js），文案与互动规则沿用 v1：
      - vendor/huanglong-water/follow-state.js：章节状态机，原样使用（window.HuanglongJournal）；
      - vendor/huanglong-water/water-scene.js：Three.js 场景，原样使用，播放器第一次滚进屏幕时才加载（window.HuanglongWaterScene）；
      - 本文件：互动页里的内嵌播放器（章节标签、场景、棋盘、拖放、镜头按钮）。
-   解锁只认 S.visited（到站打卡）；玩游戏、看详情都不会产生打卡记录。
+   解锁认 S.visited（到站打卡），第 1 章例外（HL.WATER_FREE，见 core/state.js）；玩游戏、看详情都不会产生打卡记录。
    对外：HL.waterMount() / HL.waterRefresh() / HL.waterShown()（互动页调用）、HL.openWater(章节 id)、HL.waterNext()、HL.waterHint(站)、HL.openWater(章节 id)、HL.chaptersFor(站 id)、HL.newChapters(打卡前的 visited)。 */
 (() => {
   'use strict';
@@ -14,18 +14,18 @@
   const ICONS = { flow: 'leaf', dissolution: 'layers', emergence: 'drop', deposition: 'pool' };
 
   /* 章节文案：v1 follow.js 的 chapterCopy 压缩成关键词和短句（原文见 v1 提交 28797c5）。
-     keys 显示在标题旁；gesture 是怎么玩；science 收在「科普说明」里；phase 是互动中的状态提示。 */
+     keys 显示在标题旁；怎么玩写在 features/coach.js 的 HOW 里；science 收在「科普说明」里；phase 是互动中的状态提示。 */
   const COPY = {
-    flow: { keys: ['径流', '下渗', '落叶蓄水'], gesture: '交换相邻落叶，三片同形就消除，给水打通下坡路', science: '三消只是玩法。真实的落叶层能蓄水、护住土壤，岩石让水绕流；现场请别移动落叶、树枝和石头。', firstHint: '先点一片落叶，再点旁边一片交换', phase: { idle: '水还没到坡脚，继续开路', connected: '水路贯通，水渗进土壤和裂隙' } },
-    dissolution: { keys: ['CO₂', '石灰岩', '溶解'], gesture: '把 CO₂ 气团拖到水滴上', science: '含 CO₂ 的水能慢慢溶解石灰岩。金色粒子是溶解物，不是碎石；剖面是示意。', firstHint: '拖动 CO₂ 气团，交给水滴', phase: { idle: '水滴在等一团 CO₂', active: '石灰岩正在一点点溶解', complete: '溶解物随水流向远方' } },
-    emergence: { keys: ['裂隙', '地下水', '泉眼'], gesture: '点岩块旋转，接通蓝色水路', science: '旋转岩块只是解谜。真实地下水沿连通的孔隙和裂隙流动；出露后 CO₂ 逸散，为钙华沉积创造条件。', firstHint: '从左上来水处开始，点岩块旋转', phase: { idle: '琥珀色是断点，转一转', active: '泉水出露，CO₂ 缓缓逸散' } },
-    deposition: { keys: ['池沿', '蓄水', '溢流'], gesture: '把水滴拖进光环，或点下方按钮', science: '池沿生长、蓄水和溢流在自然里交织发生，这里分段演示；时间不对应真实年限，水也不会变成石头。', firstHint: '把水滴拖到光环里', phase: { idle: '带水滴去下一处低地', travel: '水滴正在出发', growth: '池沿生长中', fill: '水面蓄积中', overflow: '水越过池沿', complete: '三片彩池连成一段风景' } },
+    flow: { keys: ['径流', '下渗', '落叶蓄水'], science: '三消只是玩法。真实的落叶层能蓄水、护住土壤，岩石让水绕流；现场请别移动落叶、树枝和石头。', firstHint: '先点一片落叶，再点旁边一片交换', phase: { idle: '水还没到坡脚，继续开路', connected: '水路贯通，水渗进土壤和裂隙' } },
+    dissolution: { keys: ['CO₂', '石灰岩', '溶解'], science: '含 CO₂ 的水能慢慢溶解石灰岩。金色粒子是溶解物，不是碎石；剖面是示意。', firstHint: '拖动 CO₂ 气团，交给水滴', phase: { idle: '水滴在等一团 CO₂', active: '石灰岩正在一点点溶解', complete: '溶解物随水流向远方' } },
+    emergence: { keys: ['裂隙', '地下水', '泉眼'], science: '旋转岩块只是解谜。真实地下水沿连通的孔隙和裂隙流动；出露后 CO₂ 逸散，为钙华沉积创造条件。', firstHint: '从左上来水处开始，点岩块旋转', phase: { idle: '琥珀色是断点，转一转', active: '泉水出露，CO₂ 缓缓逸散' } },
+    deposition: { keys: ['池沿', '蓄水', '溢流'], science: '池沿生长、蓄水和溢流在自然里交织发生，这里分段演示；时间不对应真实年限，水也不会变成石头。', firstHint: '把水滴拖到光环里', phase: { idle: '带水滴去下一处低地', travel: '水滴正在出发', growth: '池沿生长中', fill: '水面蓄积中', overflow: '水越过池沿', complete: '三片彩池连成一段风景' } },
   };
 
   /* ---------- 状态 ---------- */
   /* 状态机要一个「旅程」对象：stamps 由到站打卡生成，chapters 直接用 S.water 里的对象，改动会留在 S 上。 */
-  const journal = () => ({ stamps: Object.fromEntries(S.visited.map(id => [id, true])), chapters: S.water.chapters, chapterBadgeAt: S.water.badgeAt });
-  const isOpen = (id, visited = S.visited) => E.CHAPTERS.find(c => c.id === id).poiIds.some(p => visited.includes(p));
+  const journal = () => ({ stamps: Object.fromEntries([...S.visited, ...HL.WATER_FREE].map(id => [id, true])), chapters: S.water.chapters, chapterBadgeAt: S.water.badgeAt });
+  const isOpen = (id, visited = S.visited) => E.CHAPTERS.find(c => c.id === id).poiIds.some(p => visited.includes(p) || HL.WATER_FREE.includes(p));
   const chapter = id => E.CHAPTERS.find(c => c.id === id);
   const progress = id => S.water.chapters[id];
   const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -86,7 +86,7 @@
             <button type="button" data-act="water-cam" data-cam="pause" aria-label="暂停场景动画" aria-pressed="false" id="waterPause">${icon('pause')}</button>
           </div>
         </div>
-        <p class="water-gesture" id="waterGesture"></p>
+        <div class="water-gesture" id="waterGesture"></div>
         <div class="water-unlock" id="waterUnlock" hidden></div>
         <fieldset class="water-game" id="waterGame"><legend>本章互动</legend></fieldset>
         <div class="water-feedback" id="waterFeedbackBox">
@@ -115,6 +115,7 @@
   HL.waterMount = () => { if (!view() || view().innerHTML) return; shell(); renderGame(); };
   HL.waterRefresh = () => { if (view() && view().innerHTML) renderGame(); };
   HL.waterShown = onVisible; // 切页时由互动页调用
+  HL.waterGuide = () => ({ open: isOpen(S.water.active), pick: forestPick }); // 手把手教程要知道当前章开没开、选中了哪片叶子
 
   /* 从别处打开某一章：切到互动页，选中这一章，滚到播放器 */
   HL.openWater = id => {
@@ -232,7 +233,9 @@
     $('#waterTitle').textContent = `第 ${E.CHAPTERS.indexOf(c) + 1} 章 · ${NAMES[id]}`;
     $('#waterKeys').innerHTML = copy.keys.map(k => `<span>${esc(k)}</span>`).join('');
     $('#waterScience').textContent = copy.science;
-    $('#waterGesture').textContent = copy.gesture;
+    /* 玩法条只在换章或过关时重画，免得示意图动画每点一下都从头播 */
+    const how = $('#waterGesture'), hk = id + p.won;
+    if (how.dataset.k !== hk) { how.dataset.k = hk; how.innerHTML = HL.howLine(id); }
     $('#waterBadge').hidden = !S.water.badgeAt;
     const cnt = $('#play-water-count'); if (cnt) cnt.textContent = `${HL.waterDone()} / 4 章`; // 互动页标题旁的进度
 
@@ -335,7 +338,7 @@
 
   /* 三维场景每帧回调；没有场景时由 fallbackTick 每 0.1 秒推进。force 用于「减少动态效果」下手动查看下一状态。 */
   function tick(id, dt, force = false) {
-    if (!shown() || id !== S.water.active || ((paused || reduced() || document.hidden) && !force)) return;
+    if (id !== S.water.active || ((!shown() || paused || reduced() || document.hidden) && !force)) return; // 手动推进时按钮在棋盘下面，画面可能已经滚出屏幕
     const j = journal(), r = E.tickChapter(j, id, dt);
     S.water.badgeAt = j.chapterBadgeAt;
     if (!r.changed) return;

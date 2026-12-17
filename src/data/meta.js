@@ -8,6 +8,7 @@ HL.data.meta = {
   },
   "hero": {
     "station": "five-color-pond",
+    "src": "assets/hero.webp",
     "title": "黄龙",
     "tagline": "人间瑶池",
     "lead": "一条钙华沟谷，从迎宾池一路走到五彩池。",

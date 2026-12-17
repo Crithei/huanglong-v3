@@ -26,6 +26,7 @@
     visited: [],                    // 已打卡的站
     wish: [],                       // 想去的景点
     want: [],                       // 想要的文创
+    taught: [],                     // 走完的手把手教程 id，见 features/coach.js
     seen: [],                       // 已点亮的生灵徽章（到站后找到观察线索），见 data/badges.js 的 species
     seenAt: {},                     // 生灵徽章点亮的时间（ISO 字符串），徽章背面和邮戳用
     sound: null,                    // 听见黄龙：声音驿站收集、认声纹、安静挑战、记录、手册翻到第几页，见 features/sound.js（由 sanitize 补全）
@@ -33,10 +34,12 @@
   });
 
   /* 水滴四章：交给 v1 的状态机校验（vendor/huanglong-water/follow-state.js）。
-     解锁依据只有到站打卡 visited；没有依据的章节进度会被丢弃，这和 v1 的规则一致。 */
+     解锁依据是到站打卡 visited；没有依据的章节进度会被丢弃，这和 v1 的规则一致。
+     例外：第 1 章当新手关，不打卡也能玩。做法是只在水滴游戏里把它的关联站当作到过，不产生打卡记录；要恢复打卡解锁，把这个数组清空。 */
+  const WATER_FREE = HL.WATER_FREE = ['jinsha-pudi'];
   function sanitizeWater(w, visited) {
     const src = w && typeof w === 'object' ? w : {};
-    const stamps = Object.fromEntries(visited.map(id => [id, '2026-01-01T00:00:00.000Z']));
+    const stamps = Object.fromEntries([...visited, ...WATER_FREE].map(id => [id, '2026-01-01T00:00:00.000Z']));
     const s = window.HuanglongJournal.restore(JSON.stringify({
       version: 5, stamps, chapters: src.chapters, activeChapter: src.active, chapterBadgeAt: src.badgeAt,
     }), HL.data.stations.map(x => x.id));
@@ -62,6 +65,7 @@
     const ids = (a, table) => (Array.isArray(a) ? a : []).filter(id => table[id]);
     v.off = ids(v.off, idx.station); v.visited = ids(v.visited, idx.station); v.wish = ids(v.wish, idx.station);
     v.want = ids(v.want, idx.product);
+    v.taught = [...new Set(Array.isArray(v.taught) ? v.taught : [])].filter(id => typeof id === 'string' && id.length < 20).slice(0, 20);
     /* 生灵徽章要先到对应站打卡；撤回打卡后，那一站的线索也一起作废 */
     const sp = Object.fromEntries(((HL.data.badges && HL.data.badges.species) || []).map(x => [x.id, x]));
     v.seen = [...new Set(Array.isArray(v.seen) ? v.seen : [])].filter(id => sp[id] && sp[id].stations.some(s => v.visited.includes(s)));

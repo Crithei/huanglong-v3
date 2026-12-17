@@ -1,0 +1,172 @@
+/* 手把手教程：互动页「从这里开始」卡片、「怎么玩」弹层、玩法条、示意图动画、手指与高亮 */
+
+/* ---------- 互动页顶部：从这里开始 ---------- */
+.start-row { display: flex; gap: 10px; margin: 0 -20px; padding: 2px 20px 8px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-left: 20px; scrollbar-width: none; }
+.start-row::-webkit-scrollbar { display: none; }
+.start-card { flex: 0 0 148px; scroll-snap-align: start; display: flex; flex-direction: column; padding: 6px 6px 10px; border-radius: 18px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); text-align: left; transition: transform .15s; }
+.start-card:active { transform: scale(.97); }
+.start-card .dg { width: 100%; height: auto; border-radius: 13px; background: #eef3e8; }
+.start-card b { margin: 8px 6px 0; font-size: 14.5px; line-height: 1.35; }
+.start-card small { margin: 2px 6px 8px; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.start-card .go { margin: auto 6px 0; display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; min-height: 30px; padding: 0 12px; border-radius: 999px; background: var(--deep); color: #fff; font-size: 12.5px; font-weight: 600; }
+.start-card .go .i { width: 14px; height: 14px; }
+.start-card.is-taught .go { background: rgba(18, 102, 109, .1); color: var(--deep); }
+
+/* ---------- 小节标题里的「怎么玩」 ---------- */
+.sec-h .how-btn { margin-right: auto; align-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 11px 0 8px; border-radius: 999px; background: rgba(18, 102, 109, .09); color: var(--deep); font-size: 12.5px; font-weight: 600; }
+.sec-h .how-btn .i { width: 16px; height: 16px; }
+
+/* ---------- 一滴水的玩法条：示意图 + 一句玩法 + 带我玩 ---------- */
+.water-gesture { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; padding: 6px 12px 6px 6px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
+.water-gesture .dg { flex: none; width: 116px; height: auto; border-radius: 11px; background: #eef3e8; }
+.water-gesture .t { flex: 1; min-width: 0; }
+.water-gesture p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; font-weight: 600; color: var(--ink); }
+.water-gesture .btn { min-height: 36px; padding: 0 14px; font-size: 13px; }
+
+/* ---------- 「怎么玩」弹层 ---------- */
+.how-art { margin: 2px 0 14px; border-radius: 18px; background: #eef3e8; display: grid; place-items: center; }
+.how-art .dg { width: min(100%, 320px); height: auto; }
+.how-steps { margin: 0; padding: 0; list-style: none; counter-reset: how; display: grid; gap: 12px; }
+.how-steps li { counter-increment: how; display: flex; gap: 12px; font-size: 14.5px; line-height: 1.6; }
+.how-steps li::before { content: counter(how); flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; line-height: 24px; text-align: center; }
+
+/* ---------- 示意图公用 ---------- */
+.dg { display: block; }
+.dg text { font-family: var(--sans); }
+.dg-arrow { fill: none; stroke: #b4553f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 4; opacity: .75; }
+.dg-tap { fill: rgba(180, 85, 63, .28); opacity: 0; }
+
+/* ---------- 教程覆盖层：自己不挡点击，游客点的是真按钮 ---------- */
+.coach { position: absolute; inset: 0; z-index: 61; overflow: hidden; pointer-events: none; }
+.coach[hidden], .coach [hidden] { display: none; }
+.coach.is-off > * { visibility: hidden; }
+.coach-hole, .coach-ring { position: absolute; left: 0; top: 0; border-radius: 14px; }
+.coach-hole { box-shadow: 0 0 0 9999px rgba(15, 38, 33, .5); }
+.coach-ring { box-shadow: 0 0 0 3px #ffe9a8, 0 0 0 5px rgba(23, 51, 45, .55), 0 6px 22px rgba(15, 38, 33, .35); }
+.coach.no-dim .coach-hole { box-shadow: none; }
+.coach-trail { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
+.coach-trail path { fill: none; stroke: #ffe9a8; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 9; filter: drop-shadow(0 1px 2px rgba(15, 38, 33, .6)); }
+.coach.no-dim .coach-trail path { stroke: #b4553f; filter: none; }
+.coach-hand { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.coach-hand svg { position: absolute; left: -16px; top: -4px; width: 46px; height: 52px; overflow: visible; filter: drop-shadow(0 4px 7px rgba(15, 38, 33, .45)); transform-origin: 16px 4px; }
+.coach-hand i { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff3c9; box-shadow: 0 0 0 1px rgba(23, 51, 45, .35); opacity: 0; }
+
+.coach-say { position: absolute; left: 14px; right: 14px; top: 0; padding: 12px 14px 14px; border-radius: 18px; background: #fffaf0; color: var(--ink); box-shadow: 0 0 0 1px rgba(201, 160, 75, .5), 0 14px 34px rgba(15, 38, 33, .38); pointer-events: auto; transition: transform .26s cubic-bezier(.2, .8, .2, 1); }
+.coach-top { display: flex; align-items: center; justify-content: space-between; min-height: 28px; font-size: 12.5px; color: #6b5a33; }
+.coach-top button { margin: -8px -8px -8px 0; min-height: 40px; padding: 0 10px; font-size: 13px; color: var(--ink-2); }
+.coach-say p { margin: 2px 0 0; font-size: 16px; line-height: 1.5; font-weight: 600; }
+.coach-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.coach-btns .btn { min-height: 42px; padding: 0 16px; font-size: 14px; }
+.coach-btns .btn-primary { flex: 1; }
+.coach-say.is-ok p { color: var(--deep); }
+.coach-say.is-ok p .i { width: 20px; height: 20px; margin-right: 6px; vertical-align: -4px; }
+.coach-say.is-ok .coach-btns { visibility: hidden; }
+/* 空闲提示：一张小签，不挡操作 */
+.coach-say.is-tag { left: auto; right: auto; width: max-content; max-width: 240px; padding: 7px 13px; border-radius: 999px; pointer-events: none; }
+.coach-say.is-tag p { margin: 0; font-size: 13.5px; }
+
+/* 教程进行时，收起两侧的悬浮按钮；游览页的提示条挪到顶部，免得压住面板里要点的按钮 */
+.app.is-coaching[data-page="tour"] .toast { bottom: auto; top: 10px; }
+.app.is-coaching .fab, .app.is-coaching .sp-jump { opacity: 0; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .coach-hand.g-tap svg { animation: co-tap 1.5s ease-in-out infinite; }
+  .coach-hand.g-tap i { animation: co-ring 1.5s ease-out infinite; }
+  .coach-hand.g-drag { animation: co-drag 2.4s cubic-bezier(.45, .05, .3, 1) infinite; }
+  .coach-trail path { animation: co-dash 1s linear infinite; }
+
+  .dg-loop { animation: dg-loop var(--dg, 5s) linear infinite; }
+  .dg-flow { --dg: 5s; }
+  .dg-flow .dg-hand { animation: f-hand 5s ease-in-out infinite; }
+  .dg-flow .dg-tap { animation: f-tap 5s linear infinite; }
+  .f-down { animation: f-down 5s ease-in-out infinite; }
+  .f-up { animation: f-up 5s ease-in-out infinite; }
+  .f-wet { animation: f-wet 5s linear infinite; }
+
+  .dg-dissolution { --dg: 4.6s; }
+  .dg-dissolution .dg-hand { animation: d-hand 4.6s ease-in-out infinite; }
+  .d-gas { animation: d-gas 4.6s ease-in-out infinite; }
+  .d-bub { animation: d-bub 4.6s linear infinite; }
+  .d-gold { animation: d-gold 4.6s ease-out infinite; }
+
+  .dg-emergence { --dg: 4.4s; }
+  .dg-emergence .dg-hand { animation: e-hand 4.4s ease-in-out infinite; }
+  .dg-emergence .dg-tap { animation: e-tap 4.4s linear infinite; }
+  .e-mid { transform-origin: 80px 53px; animation: e-mid 4.4s ease-in-out infinite; }
+  .e-flow { animation: e-flow 4.4s linear infinite; }
+  .e-out { animation: e-out 4.4s linear infinite; }
+
+  .dg-deposition { --dg: 4.8s; }
+  .dg-deposition .dg-hand { animation: p-hand 4.8s ease-in-out infinite; }
+  .p-drop { animation: p-drop 4.8s ease-in-out infinite; }
+  .p-new { animation: p-new 4.8s linear infinite; }
+
+  .dg-lab { --dg: 5s; }
+  .dg-lab .dg-hand { animation: l-hand 5s ease-in-out infinite; }
+  .l-knob { animation: l-knob 5s ease-in-out infinite; }
+  .l-fill { transform-origin: 46px 77px; animation: l-fill 5s ease-in-out infinite; }
+  .l-water { transform-origin: 80px 40px; animation: l-water 5s ease-in-out infinite; }
+
+  .dg-bank { --dg: 5s; }
+  .dg-bank .dg-hand { animation: b-hand 5s ease-in-out infinite; }
+  .dg-bank .dg-tap { animation: b-tap 5s linear infinite; }
+  .b-ring { animation: b-ring 5s linear infinite; }
+  .b-wave { animation: b-wave 1s ease-in-out infinite alternate; }
+
+  .dg-discover { --dg: 5s; }
+  .dg-discover .dg-hand { animation: k-hand 5s ease-in-out infinite; }
+  .k-leaf { transform-origin: 80px 55px; animation: k-leaf 5s ease-in-out infinite; }
+  .k-pin { animation: k-pin 5s linear infinite; }
+
+  .dg-species { --dg: 5s; }
+  .dg-species .dg-hand { animation: s-hand 5s ease-in-out infinite; }
+  .dg-species .dg-tap { animation: s-tap 5s linear infinite; }
+  .s-1 { transform-origin: 26px 52px; animation: s-pop 5s ease-in-out infinite; }
+  .s-2 { transform-origin: 79px 52px; animation: s-pop 5s ease-in-out infinite .9s; }
+  .s-on, .s-star { animation: s-on 5s linear infinite; }
+}
+@keyframes co-tap { 0%, 100% { transform: translate(7px, 11px) rotate(5deg); } 40%, 55% { transform: none; } }
+@keyframes co-ring { 0%, 36% { opacity: 0; transform: scale(.4); } 44% { opacity: 1; } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes co-drag { 0% { opacity: 0; translate: 0 0; } 12%, 22% { opacity: 1; translate: 0 0; } 74%, 84% { opacity: 1; translate: var(--dx) var(--dy); } 96%, 100% { opacity: 0; translate: var(--dx) var(--dy); } }
+@keyframes co-dash { to { stroke-dashoffset: -11; } }
+@keyframes dg-loop { 0% { opacity: 0; } 5%, 94% { opacity: 1; } 100% { opacity: 0; } }
+
+@keyframes f-hand { 0%, 6% { transform: translate(128px, 96px); } 16%, 24% { transform: translate(95px, 53px); } 32%, 42% { transform: translate(95px, 83px); } 54%, 100% { transform: translate(134px, 92px); } }
+@keyframes f-tap { 0%, 18% { opacity: 0; } 20% { opacity: 1; } 26%, 34% { opacity: 0; } 37% { opacity: 1; } 43%, 100% { opacity: 0; } }
+@keyframes f-down { 0%, 42% { transform: none; } 52%, 100% { transform: translateY(30px); } }
+@keyframes f-up { 0%, 42% { transform: none; } 52%, 100% { transform: translateY(-30px); } }
+@keyframes f-wet { 0%, 60% { opacity: 0; } 68%, 100% { opacity: 1; } }
+
+@keyframes d-hand { 0%, 15% { transform: translate(126px, 50px); } 48% { transform: translate(52px, 56px); } 62%, 100% { transform: translate(96px, 92px); } }
+@keyframes d-gas { 0%, 15% { transform: none; opacity: 1; } 48% { transform: translate(-74px, 6px); opacity: 1; } 56%, 100% { transform: translate(-74px, 6px); opacity: 0; } }
+@keyframes d-bub { 0%, 52% { opacity: 0; } 58%, 100% { opacity: 1; } }
+@keyframes d-gold { 0%, 56% { opacity: 0; transform: none; } 66% { opacity: 1; } 100% { opacity: 1; transform: translate(6px, -14px); } }
+
+@keyframes e-hand { 0%, 8% { transform: translate(108px, 92px); } 20%, 32% { transform: translate(80px, 55px); } 46%, 100% { transform: translate(100px, 88px); } }
+@keyframes e-tap { 0%, 20% { opacity: 0; } 25% { opacity: 1; } 34%, 100% { opacity: 0; } }
+@keyframes e-mid { 0%, 26% { transform: rotate(90deg); } 38%, 100% { transform: rotate(180deg); } }
+@keyframes e-flow { 0%, 42% { stroke-dashoffset: 112; } 66%, 100% { stroke-dashoffset: 0; } }
+@keyframes e-out { 0%, 66% { opacity: 0; } 74%, 100% { opacity: 1; } }
+
+@keyframes p-hand { 0%, 14% { transform: translate(46px, 36px); } 48% { transform: translate(114px, 78px); } 62%, 100% { transform: translate(140px, 96px); } }
+@keyframes p-drop { 0%, 14% { transform: none; opacity: 1; } 48% { transform: translate(68px, 42px); opacity: 1; } 58%, 100% { transform: translate(68px, 46px); opacity: 0; } }
+@keyframes p-new { 0%, 52% { opacity: 0; } 66%, 100% { opacity: 1; } }
+
+@keyframes l-hand { 0%, 12% { transform: translate(126px, 79px); } 42%, 56% { transform: translate(62px, 79px); } 86%, 100% { transform: translate(126px, 79px); } }
+@keyframes l-knob { 0%, 12% { transform: none; } 42%, 56% { transform: translateX(-64px); } 86%, 100% { transform: none; } }
+@keyframes l-fill { 0%, 12% { transform: none; } 42%, 56% { transform: scaleX(.2); } 86%, 100% { transform: none; } }
+@keyframes l-water { 0%, 18% { transform: none; } 52%, 62% { transform: scale(.45); } 92%, 100% { transform: none; } }
+
+@keyframes b-hand { 0%, 8% { transform: translate(112px, 100px); } 18%, 28% { transform: translate(81px, 83px); } 40%, 100% { transform: translate(118px, 98px); } }
+@keyframes b-tap { 0%, 18% { opacity: 0; } 22% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes b-ring { 0%, 26% { stroke-dashoffset: 107; } 84%, 100% { stroke-dashoffset: 0; } }
+@keyframes b-wave { from { opacity: .3; } to { opacity: 1; } }
+
+@keyframes k-hand { 0%, 12% { transform: translate(130px, 78px); } 46% { transform: translate(34px, 72px); } 62%, 100% { transform: translate(60px, 104px); } }
+@keyframes k-leaf { 0%, 14% { transform: none; } 48%, 100% { transform: scaleX(-1); } }
+@keyframes k-pin { 0%, 58% { opacity: 0; } 66%, 100% { opacity: 1; } }
+
+@keyframes s-hand { 0%, 40% { transform: translate(150px, 100px); } 50%, 60% { transform: translate(134px, 56px); } 72%, 100% { transform: translate(150px, 94px); } }
+@keyframes s-tap { 0%, 50% { opacity: 0; } 54% { opacity: 1; } 62%, 100% { opacity: 0; } }
+@keyframes s-pop { 0%, 8% { transform: none; } 14% { transform: scale(1.14); } 22%, 100% { transform: none; } }
+@keyframes s-on { 0%, 56% { opacity: 0; } 62%, 100% { opacity: 1; } }

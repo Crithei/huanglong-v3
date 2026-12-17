@@ -24,6 +24,19 @@
   addEventListener('pagehide', flush);
 
   /* ---------- 存档前后比较：新出现的就记一条 ---------- */
+  /* 动手玩了没有：每个互动第一次有进展就算一次开始，和「完成」对照着看卡在哪 */
+  const started = () => {
+    const c = (S.water && S.water.chapters) || {}, out = [];
+    if (c.flow && c.flow.moves) out.push('flow');
+    if (c.dissolution && c.dissolution.charged) out.push('dissolution');
+    if (c.emergence && c.emergence.moves) out.push('emergence');
+    if (c.deposition && (c.deposition.running || c.deposition.sequence)) out.push('deposition');
+    if (S.lab && S.lab.world.elapsed > 0) out.push('lab');
+    if (S.sound && S.sound.page) out.push('guide');
+    if (S.sound && S.sound.page2) out.push('collect');
+    if (S.discover && Object.values(S.discover.page || {}).some(Boolean)) out.push('fx');
+    return out;
+  };
   const keys = () => ({
     visit: [...S.visited],
     species: [...S.seen],
@@ -33,6 +46,7 @@
     record: S.sound ? Object.keys(S.sound.bank || {}) : [],
     discover: S.discover ? Object.keys(S.discover.seen || {}) : [],
     lab: S.lab && S.lab.stickerAt ? ['sticker'] : [],
+    start: started(),
   });
   let last = keys();
   const save = HL.store.save;

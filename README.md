@@ -132,7 +132,7 @@ python tools/check.py
 | 接仙桥 | `assets/photos/immortal-bridge.jpg` | rheins · CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:%E6%8E%A5%E4%BB%99%E6%A1%A5_-_Immortal_Guilding_Bridge_-_2011.10_-_panoramio.jpg) |
 | 黄龙中寺 | `assets/photos/huanglong-middle-temple.jpg` | Jmhullot · CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Huanglong_middle_temple.jpg) |
 | 黄龙古寺 | `assets/photos/huanglong-ancient-temple.jpg` | Jmhullot · CC BY 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Huanglong_ancient_temple.jpg) |
-| 五彩池 | `assets/five-colored-pond.jpg` | Kounosu · CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Water-of-Five-colored-Pond_Huanglong_Sichuan_China.jpg) |
+| 五彩池 | `assets/five-colored-pond.jpg`（首页主图 `assets/hero.webp` 是它的压缩版） | Kounosu · CC BY-SA 3.0 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Water-of-Five-colored-Pond_Huanglong_Sichuan_China.jpg) |
 - 设施数据：高德地图 Web Service v3/place/around，查询于 2026-09-18。
 - `assets/stamps/`、`assets/badges/`：印章、徽章与贴纸。六枚手绘章和主题徽章来自 v1 `assets/passport/`（原创 SVG）；另外 8 枚景点章由 `tools/make-stamps.py` 按同一套框生成。
 - `assets/guide/`：四位数字人头像，来自「黄龙数字人网页端交接包 20261102」。

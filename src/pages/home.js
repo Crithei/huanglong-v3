@@ -10,7 +10,7 @@
     const first = ST[0], last = ST[ST.length - 1];
     $('#p-home').innerHTML = `
       <header class="hero">
-        <img src="${esc(heroSt.photo.src)}" alt="${esc(hero.alt)}">
+        <img src="${esc(hero.src || heroSt.photo.src)}" alt="${esc(hero.alt)}" fetchpriority="high">
         <p class="hero-credit">${esc(hero.credit)}</p>
         <div class="hero-title"><h1>${esc(hero.title)}</h1><span>${esc(hero.tagline)}</span></div>
         <div class="hero-body">

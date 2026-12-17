@@ -89,7 +89,7 @@ async function proxyCloud(request, url) {
    页面（src/features/track.js）把「哪一站打卡、哪枚生灵点亮」这类事件攒一批发到 POST /api/e。
    这里只按「北京时间的日期 + 事件 + 对象」累加计数，存进 D1（绑定名 DB），不存单条记录、不存 IP 和设备信息。
    看数据：打开 /stats，输入 Worker Secret 里的 STATS_TOKEN；接口 GET /api/stats?days=30 也要带这个口令。 */
-const EVENTS = new Set(['open', 'arrive', 'page', 'visit', 'blocked', 'species', 'want', 'water', 'bird', 'record', 'discover', 'lab', 'guide', 'book', 'product']);
+const EVENTS = new Set(['open', 'arrive', 'page', 'visit', 'blocked', 'species', 'want', 'water', 'bird', 'record', 'discover', 'lab', 'guide', 'book', 'product', 'start', 'coach']);
 let tableReady = false;
 async function ensureTable(db) {
   if (tableReady) return;
@@ -197,9 +197,9 @@ h2{font-size:15px;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-
 <p id="msg"></p><div class="kpis" id="kpis"></div><div class="grid" id="out"></div><section id="fb" hidden></section></main>
 <script>window.HL={data:{}};</script><script src="/src/data/stations.js"></script><script src="/src/data/badges.js"></script><script src="/src/data/cards.js"></script><script src="/src/data/birds.js"></script><script src="/src/data/sounds.js"></script>
 <script>
-const T={open:'打开网站（进站方式）',arrive:'碰一碰 / 扫码进站',page:'底栏页面浏览',visit:'到站打卡',blocked:'打卡被定位拦下',species:'点亮生灵',water:'一滴水完成章节',bird:'栈道手册贴上的鸟',record:'声景手册录音',discover:'发现手记「在现场看过」',book:'翻开手册',lab:'彩池实验室贴纸',guide:'问导游（按导游）',product:'查看文创',want:'文创「想要」'};
+const T={open:'打开网站（进站方式）',arrive:'碰一碰 / 扫码进站',page:'底栏页面浏览',visit:'到站打卡',blocked:'打卡被定位拦下',species:'点亮生灵',coach:'手把手教程',start:'动手玩了（每个互动第一次有进展）',water:'一滴水完成章节',bird:'栈道手册贴上的鸟',record:'声景手册录音',discover:'发现手记「在现场看过」',book:'翻开手册',lab:'彩池实验室贴纸',guide:'问导游（按导游）',product:'查看文创',want:'文创「想要」'};
 const D=HL.data,N={};(D.stations||[]).forEach(s=>N[s.id]=s.name);((D.badges||{}).species||[]).forEach(s=>N[s.id]=s.name);((D.cards||{}).products||[]).forEach(p=>N[p.id]=p.title);((D.birds||{}).stops||[]).forEach(s=>N[s.id]=s.bird);((D.sounds||{}).targets||[]).forEach(t=>N[t.id]=t.title);
-Object.assign(N,{direct:'直接打开',nfc:'NFC 芯片',qr:'二维码',link:'链接',home:'首页',tour:'游览',play:'互动',services:'服务',far:'离得太远',nopos:'没拿到定位',denied:'没给定位权限',guide:'栈道手册',collect:'声景手册',flow:'水流',dissolution:'溶解',emergence:'出露',deposition:'沉积',huaxi:'华汐',huayu:'华屿',lanhui:'兰蕙',qiyu:'朗嘎'});
+Object.assign(N,{start:'开始',done:'走完',skip:'中途关掉',lab:'彩池实验室',fx:'发现手记',bank:'录声音',discover:'发现手记',species:'点亮生灵',direct:'直接打开',nfc:'NFC 芯片',qr:'二维码',link:'链接',home:'首页',tour:'游览',play:'互动',services:'服务',far:'离得太远',nopos:'没拿到定位',denied:'没给定位权限',guide:'栈道手册',collect:'声景手册',flow:'水流',dissolution:'溶解',emergence:'出露',deposition:'沉积',huaxi:'华汐',huayu:'华屿',lanhui:'兰蕙',qiyu:'朗嘎'});
 const name=k=>k.split(':').map(x=>N[x]||x).join(' · ')||'（无）',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const t=document.getElementById('t');try{t.value=sessionStorage.getItem('hl-stats')||''}catch(e){}
 document.getElementById('f').onsubmit=async e=>{e.preventDefault();const msg=document.getElementById('msg');msg.textContent='读取中…';msg.className='';
