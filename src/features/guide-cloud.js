@@ -3,7 +3,7 @@
    生成这一步：云端大模型接口现在要登录才能用，改走数字人站点自己的 /api/ask?sharecode=…（服务端用服务账号调大模型，游客免登录）。
    它一次返回全文 { answer, model }，这里按打字机效果逐段显示。分享码是数字人站点公开页面里就带着的，写在 data/guide.js。
    v3 加了两件事：
-     1. 把「游客此刻」告诉模型：在哪一站、哪些站细看 / 路过、打过哪些卡、规划条件、一滴水进度；
+     1. 把「游客此刻」告诉模型：在哪一站、哪些站细看 / 路过、打过哪些卡、规划条件、彩池生长游戏进度；
      2. 模型可以在回答末尾写一行 <<cmd {"name":…,"args":{…}}>>，这里按白名单校验后变成对话里的按钮，
         由游客点了才生效；改路线还要再确认、可撤销。打卡、清空记录等永远不开放给模型。
    云端不通，或知识库一条都没检索到时，退回内置规则回答（HL.guide.rules）。
@@ -45,7 +45,7 @@
 
   /* ---------- 页面命令：白名单 ---------- */
   const FAC = { toilet: '厕所', supply: '补给', medical: '医疗点', transit: '索道接驳', visitor: '游客中心' };
-  const PANELS = { station: '本站攻略', fac: '沿途设施', route: '我的路线', water: '互动页（一滴水和彩池实验室）' }; // water 由 HL.goTour 转到底栏「互动」页
+  const PANELS = { station: '本站攻略', fac: '沿途设施', route: '我的路线', water: '互动页（彩池生长游戏和彩池实验室）' }; // water 由 HL.goTour 转到底栏「互动」页
   const CHAPTERS = window.HuanglongJournal ? HuanglongJournal.CHAPTERS : [];
   const pick = (v, list) => list.some(o => o[0] === v) ? v : undefined;
 
@@ -64,7 +64,7 @@
       }
       case 'openWater': {
         const c = CHAPTERS.find(x => x.id === a.chapter); if (!c) return null;
-        return { acts: [{ k: 'water:' + c.id, label: `打开一滴水「${c.label}」`, primary: true }] };
+        return { acts: [{ k: 'water:' + c.id, label: `打开彩池生长游戏「${c.label}」`, primary: true }] };
       }
       case 'openLab': {
         const p = HL.LAB_PRESETS[a.preset];
@@ -96,8 +96,8 @@
       `showStation(id) 在游览页打开某个景点。id 只能从这里选：${ST.map(s => `${s.id}=${s.name}`).join('，')}`,
       'findFacility(type) 在地图上定位离游客最近的设施。type：toilet 厕所 / supply 补给 / medical 医疗点 / transit 索道接驳 / visitor 游客中心',
       `planRoute(hours, pace, mode, cable) 按条件重排路线（哪些站细看、哪些路过）。hours：${HL.PLAN.hours.map(o => o[0]).join(' / ')}；pace：轻松 / 平衡 / 深度；mode：观光核心 / 科普研学 / 摄影 / 低负担；cable：true / false。只填游客提到的条件。游客说累、走不动、时间不够时用它。`,
-      `openWater(chapter) 打开「一滴水」互动小游戏，用动画演示水的旅程：flow=水流（径流、下渗）、dissolution=溶解（CO₂ 溶解石灰岩）、emergence=出露（地下水、泉水出露）、deposition=沉积（钙华池沿生长、彩池形成）。游客想看演示、动画、互动，或讲到这些过程时，推荐对应的一章。`,
-      'openPanel(panel) 打开游览页面板：station 本站攻略 / fac 沿途设施 / route 我的路线 / water 互动页（一滴水四章和彩池实验室）',
+      `openWater(chapter) 打开「彩池生长游戏」，用动画演示水的旅程：flow=水流（径流、下渗）、dissolution=溶解（CO₂ 溶解石灰岩）、emergence=出露（地下水、泉水出露）、deposition=沉积（钙华池沿生长、彩池形成）。游客想看演示、动画、互动，或讲到这些过程时，推荐对应的一章。`,
+      'openPanel(panel) 打开游览页面板：station 本站攻略 / fac 沿途设施 / route 我的路线 / water 互动页（彩池生长游戏四章和彩池实验室）',
       'openLab(preset) 打开彩池演化实验室：四池相连的池群，可改来水、溶解钙、CO₂ 逸散、光照，看蓄水、溢流、池沿沉积怎样连续变化。preset 可选：steady 补给充足 / low 来水减少 / grow 增强沉积条件 / shade 柔光观察（可省略）。游客想动手试试水量、沉积、水色的关系时推荐。',
     ].join('\n');
   }
@@ -112,7 +112,7 @@
       `路线：停下细看 ${kept.length} 站${passed.length ? `；只路过：${passed.join('、')}` : ''}。`,
       `已到站打卡：${S.visited.length ? S.visited.map(id => idx.station[id].name).join('、') : '还没有'}。`,
       `规划条件：可用 ${S.plan.hours} 小时，${S.plan.pace}节奏，偏好${S.plan.mode}，${S.plan.cable ? '坐' : '不坐'}索道上行。`,
-      `一滴水互动：${done.length ? '已完成' + done.join('、') : '还没有完成的章节'}。`,
+      `彩池生长游戏互动：${done.length ? '已完成' + done.join('、') : '还没有完成的章节'}。`,
       HL.labSituation ? HL.labSituation() : '',
     ].filter(Boolean).join('\n');
   }

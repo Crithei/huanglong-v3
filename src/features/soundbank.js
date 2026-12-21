@@ -67,7 +67,8 @@
     const b = S.sound.bank[t.id], k = kind(t.kind);
     const got = b ? `<div class="bk-spec" style="--k:${kind(b.kind).color}">${tape()}${disc(t, b, `${t.title}的声纹标本`)}
         <div class="bk-spec-meta">${strip(kind(b.kind).label, 'bk-kind')}<small>${esc(fmtDate(b.at))}</small>
-          <button type="button" data-act="bank-play" data-id="${t.id}" aria-label="播放${esc(t.title)}">${icon('play')}</button></div></div>`
+          <button type="button" data-act="bank-play" data-id="${t.id}" aria-label="播放${esc(t.title)}">${icon('play')}</button>
+          <button class="bk-card" type="button" data-act="bank-card" data-id="${t.id}" aria-label="把${esc(t.title)}做成纪念图">${icon('save')}纪念图</button></div></div>`
       : `<button class="bk-empty" type="button" data-act="bank-rec" data-id="${t.id}" style="--k:${k.color}">${icon('audio')}到这里录 ${SEC} 秒</button>`;
     return `<div class="bk-slot${b ? ' is-got' : ''}">
         <div class="bk-head">${photo(stPhoto(t), place(t), 'bk-thumb')}<div><small>${esc(place(t))}</small><b>${esc(t.title)}</b></div>
@@ -179,6 +180,17 @@
     player.onended = () => { URL.revokeObjectURL(player.src); player = null; spin(null); };
     player.play().then(() => spin(el.dataset.id)).catch(() => HL.toast('播放失败'));
   });
+
+  /* ---------- 导出纪念图（features/keepsake.js） ---------- */
+  const openCard = async id => {
+    const t = byId(id), b = S.sound.bank[id];
+    const spec = b && (b.spec || await HL.soundDisc.fromImage(b.img));
+    if (!spec) { HL.toast('这张标本读不出来了，重录一段再试'); return; }
+    const o = discOpts(t, b.kind, b.at), k = kind(b.kind);
+    const bd = HL.data.badges3d && HL.data.badges3d[t.station]; // 声纹栈道两处算在迎宾池
+    await HL.keepsake.open({ title: t.title, place: place(t), at: b.at, kind: k, spec, seed: o.seed, ring: o.text, no: TG.indexOf(t) + 1, total: TG.length, badge: bd ? bd.flat : '' });
+  };
+  HL.act('bank-card', el => openCard(el.dataset.id).catch(() => HL.toast('纪念图没画出来，再点一次试试')));
 
   /* ---------- 粗略判断 ---------- */
   const mean = a => a.reduce((x, y) => x + y, 0) / Math.max(1, a.length);
@@ -334,12 +346,14 @@
 
   HL.act('bank-rec', el => HL.openBankRec(el.dataset.id));
   HL.act('bank-start', el => startRec(el.dataset.id));
-  HL.act('bank-cancel', () => {
+  /* 没录完就停下：按钮和提示一起复位，免得界面还写着「在录了」 */
+  const abort = msg => {
     stopRec();
     const btn = $('#brBtn'); if (!btn) return;
     btn.classList.remove('is-rec'); btn.dataset.act = 'bank-start'; $('#brBtnText').textContent = `录 ${SEC} 秒`;
-    $('#brMsg').textContent = '已停止，没有保存。'; $('#brHead').classList.remove('is-on');
-  });
+    $('#brMsg').textContent = msg; $('#brHead').classList.remove('is-on');
+  };
+  HL.act('bank-cancel', () => abort('已停止，没有保存。'));
   HL.act('bank-kind', el => {
     if (!pending) return;
     pending.kind = el.dataset.k;
@@ -362,13 +376,13 @@
     const i = targetPage(p.id);
     if (i >= 0) { S.sound.page2 = i; save(); HL.bankRender(); }
     const sec = $('#h-sound'); if (sec) requestAnimationFrame(() => sec.scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }));
-    HL.toast(`「${byId(p.id).title}」贴进声景手册了`);
+    HL.toast(`「${byId(p.id).title}」贴进声景手册了`, { label: '做成纪念图', fn: () => HL.actions['bank-card']({ dataset: { id: p.id } }) });
   });
 
   /* 关弹层、切后台立刻停录；清空本机记录时连录音一起删 */
   const closeSheet = HL.closeSheet;
   HL.closeSheet = () => { stopRec(); pending = null; closeSheet(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopRec(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && rec) abort('刚才切走了，录音断了。再录一次就好。'); });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-act="reset"]')) clipClear(); }, true);
 
   /* 网址直达：…/?rec=w-fall（以后在地点的小牌子上贴 NFC 或二维码） */

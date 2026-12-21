@@ -1,11 +1,11 @@
-/* 互动（底栏第三页）：从这里开始（手把手教程入口，features/coach.js）→ 一滴水的旅程（内嵌播放器）→ 彩池实验室（内嵌）→ 山水护照 → 徽章与贴纸 → 黄龙生灵。
+/* 互动（底栏第三页）：从这里开始（手把手教程入口，features/coach.js）→ 彩池生长游戏（内嵌播放器）→ 彩池实验室（内嵌）→ 山水护照 → 徽章与贴纸 → 黄龙生灵。
    两个科普互动直接在页面里玩，不再进二级页面；打卡得的印章、徽章接在下面，由本机状态即时生成。 */
 (() => {
   'use strict';
   const { $, esc, icon, S, idx, data: D } = HL;
   const ST = D.stations, SP = D.badges.species || [];
 
-  /* 页面骨架只建一次：一滴水播放器和实验室装进去以后一直留着（里面有三维场景和画布），
+  /* 页面骨架只建一次：彩池生长游戏播放器和实验室装进去以后一直留着（里面有三维场景和画布），
      之后每次 render 只刷新标题旁的进度和下面的收集区。 */
   function frame() {
     $('#p-play').innerHTML = `
@@ -17,7 +17,7 @@
       </section>
 
       <section class="sec play-sec" aria-labelledby="h-water">
-        <div class="sec-h"><h2 id="h-water">一滴水的旅程</h2>${HL.howBtn('water')}<span class="aside" id="play-water-count"></span></div>
+        <div class="sec-h"><h2 id="h-water">彩池生长游戏</h2>${HL.howBtn('water')}<span class="aside" id="play-water-count"></span></div>
         <div class="water-view is-inline" id="water-view"></div>
       </section>
 
@@ -127,7 +127,7 @@
   });
 
   /* 切进来时刷新并让播放器按可见性开始；切走时暂停两个互动 */
-  /* 底栏「互动」的亮点标记：一滴水、彩池实验室、手册、生灵都在这一页。
+  /* 底栏「互动」的亮点标记：彩池生长游戏、彩池实验室、手册、生灵都在这一页。
      图标是指尖冒彩色星星（index.html）；第一次点进来之前星星闪烁，看过以后静止。记在本机。 */
   const HL_KEY = 'huanglong.v3.playSeen', app = document.querySelector('.app');
   let seenPlay = false;

@@ -1,12 +1,12 @@
 /* 游客反馈：选一块功能、打星、写几句，提交到 POST /api/fb（worker/index.js 存进 D1 的 feedback 表，/stats 里看原文）。
    入口：服务页「意见反馈」卡片（cards.js 里 go: feedback）、互动页末尾、我的路线末尾。
-   主动问一次：第 3 站打卡后、一滴水四章走完、整条路线打完；每种只问一次，交过一次反馈就不再主动问。记在本机。
+   主动问一次：第 3 站打卡后、彩池生长游戏四章走完、整条路线打完；每种只问一次，交过一次反馈就不再主动问。记在本机。
    不收联系方式，表单里提醒别写手机号；只附带「打卡了几站、在哪一页」两项，方便看反馈出自哪个阶段。
    汇报演示（?demo）和本机文件打开时不真的发送。 */
 (() => {
   'use strict';
   const { $, $$, esc, icon, S } = HL;
-  const MODS = [['all', '整体体验'], ['tour', '游览打卡'], ['map', '地图与定位'], ['water', '一滴水的旅程'], ['lab', '彩池实验室'],
+  const MODS = [['all', '整体体验'], ['tour', '游览打卡'], ['map', '地图与定位'], ['water', '彩池生长游戏'], ['lab', '彩池实验室'],
     ['sound', '听见黄龙'], ['discover', '发现手记'], ['species', '生灵收集'], ['guide', '数字人导游'], ['shop', '文创']];
   const STARS = ['很不满意', '不太满意', '一般', '满意', '很满意'];
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/></svg>';
@@ -83,7 +83,7 @@
     const r = save(...a), now = snap();
     if (now.done && !last.done) nudge('done', 'all', '整条路线都打卡了！花一分钟说说这一路的体验？');
     else if (now.v >= 3 && last.v < 3) nudge('v3', 'tour', '已经走了三站，用起来顺手吗？');
-    if (now.water >= 4 && last.water < 4) nudge('water', 'water', '一滴水的旅程走完了，觉得怎么样？');
+    if (now.water >= 4 && last.water < 4) nudge('water', 'water', '彩池生长游戏走完了，觉得怎么样？');
     last = now;
     return r;
   };

@@ -1,4 +1,4 @@
-/* 一滴水：互动页里的内嵌播放器（章节标签、三维场景、棋盘、拖放）+ 本站攻略里的提示条。结构沿用 v1 follow.css，配色换成本项目令牌 */
+/* 彩池生长游戏：互动页里的内嵌播放器（章节标签、三维场景、棋盘、拖放）+ 本站攻略里的提示条。结构沿用 v1 follow.css，配色换成本项目令牌 */
 
 .water-badge { display: flex; align-items: center; gap: 8px; margin: 14px 16px 0; padding: 10px 12px; border-radius: 12px; background: #f6efd9; color: #6e5320; font-weight: 600; font-size: 14px; }
 .water-badge[hidden] { display: none; }

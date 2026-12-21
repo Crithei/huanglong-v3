@@ -85,7 +85,7 @@
 .variants button[aria-pressed="true"] { color: var(--ink); font-weight: 600; }
 .variants button[aria-pressed="true"] img { box-shadow: 0 0 0 2px var(--gold); }
 
-/* 随行互动：首页上两个互动的入口，并排两张小卡：上面是真实模型的截图（一滴水第四章完成态、实验室池群），下面一行标题 */
+/* 随行互动：首页上两个互动的入口，并排两张小卡：上面是真实模型的截图（彩池生长游戏第四章完成态、实验室池群），下面一行标题 */
 .play-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .play-card { display: block; width: 100%; min-width: 0; padding: 0; border-radius: 18px; overflow: hidden; text-align: left; background: var(--ink); color: #fff; }
 .play-card.lab { background: #12666d; }

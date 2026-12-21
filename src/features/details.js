@@ -14,7 +14,7 @@
     facilities: { label: '在游览页查看', icon: 'map', run: () => HL.goTour('fac') },
     medical: { label: '查看最近的医疗点', icon: 'cross', run: () => HL.focusFacility(HL.nearest('medical', idx.station[S.current]).f.id) },
     guide: { label: '问问导游', icon: 'guide', run: () => HL.openGuide() },
-    water: { label: '开始一滴水的旅程', icon: 'drop', run: () => HL.goTour('water') },
+    water: { label: '去玩彩池生长游戏', icon: 'drop', run: () => HL.goTour('water') },
     lab: { label: '打开彩池实验室', icon: 'pool', run: () => HL.openLab() },
     feedback: { label: '写反馈', icon: 'chat', run: () => HL.openFeedback() },
   };

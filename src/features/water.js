@@ -1,4 +1,4 @@
-/* 一滴水（底栏「互动」页）：水流、溶解、出露、沉积四章互动，第 1 章直接能玩，其余到关联景点打卡后解锁，顺序不限。
+/* 彩池生长游戏（底栏「互动」页）：水流、溶解、出露、沉积四章互动，第 1 章直接能玩，其余到关联景点打卡后解锁，顺序不限。
    移植自 v1（huanglong-poi-route-prototype 提交 28797c5 的 follow.js），文案与互动规则沿用 v1：
      - vendor/huanglong-water/follow-state.js：章节状态机，原样使用（window.HuanglongJournal）；
      - vendor/huanglong-water/water-scene.js：Three.js 场景，原样使用，播放器第一次滚进屏幕时才加载（window.HuanglongWaterScene）；
@@ -47,7 +47,7 @@
     const open = isOpen(c.id), earned = progress(c.id).earnedAt, n = E.CHAPTERS.indexOf(c) + 1;
     return `<div class="water-hint">
       <span class="ico">${icon(ICONS[c.id])}</span>
-      <div class="t"><b>一滴水 · 第 ${n} 章「${NAMES[c.id]}」</b><span>${earned ? '已完成，可以重玩' : open ? '已解锁，可以开始' : '在这一站到站打卡后解锁'}</span></div>
+      <div class="t"><b>彩池生长游戏 · 第 ${n} 章「${NAMES[c.id]}」</b><span>${earned ? '已完成，可以重玩' : open ? '已解锁，可以开始' : '在这一站到站打卡后解锁'}</span></div>
       <button class="btn btn-ghost" type="button" data-act="water-open" data-id="${c.id}">${open ? '进入' : '预览'}</button>
     </div>`;
   }).join('');

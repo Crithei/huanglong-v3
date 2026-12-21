@@ -197,7 +197,7 @@ h2{font-size:15px;margin:0 0 8px}table{width:100%;border-collapse:collapse;font-
 <p id="msg"></p><div class="kpis" id="kpis"></div><div class="grid" id="out"></div><section id="fb" hidden></section></main>
 <script>window.HL={data:{}};</script><script src="/src/data/stations.js"></script><script src="/src/data/badges.js"></script><script src="/src/data/cards.js"></script><script src="/src/data/birds.js"></script><script src="/src/data/sounds.js"></script>
 <script>
-const T={open:'打开网站（进站方式）',arrive:'碰一碰 / 扫码进站',page:'底栏页面浏览',visit:'到站打卡',blocked:'打卡被定位拦下',species:'点亮生灵',coach:'手把手教程',start:'动手玩了（每个互动第一次有进展）',water:'一滴水完成章节',bird:'栈道手册贴上的鸟',record:'声景手册录音',discover:'发现手记「在现场看过」',book:'翻开手册',lab:'彩池实验室贴纸',guide:'问导游（按导游）',product:'查看文创',want:'文创「想要」'};
+const T={open:'打开网站（进站方式）',arrive:'碰一碰 / 扫码进站',page:'底栏页面浏览',visit:'到站打卡',blocked:'打卡被定位拦下',species:'点亮生灵',coach:'手把手教程',start:'动手玩了（每个互动第一次有进展）',water:'彩池生长游戏完成章节',bird:'栈道手册贴上的鸟',record:'声景手册录音',discover:'发现手记「在现场看过」',book:'翻开手册',lab:'彩池实验室贴纸',guide:'问导游（按导游）',product:'查看文创',want:'文创「想要」'};
 const D=HL.data,N={};(D.stations||[]).forEach(s=>N[s.id]=s.name);((D.badges||{}).species||[]).forEach(s=>N[s.id]=s.name);((D.cards||{}).products||[]).forEach(p=>N[p.id]=p.title);((D.birds||{}).stops||[]).forEach(s=>N[s.id]=s.bird);((D.sounds||{}).targets||[]).forEach(t=>N[t.id]=t.title);
 Object.assign(N,{start:'开始',done:'走完',skip:'中途关掉',lab:'彩池实验室',fx:'发现手记',bank:'录声音',discover:'发现手记',species:'点亮生灵',direct:'直接打开',nfc:'NFC 芯片',qr:'二维码',link:'链接',home:'首页',tour:'游览',play:'互动',services:'服务',far:'离得太远',nopos:'没拿到定位',denied:'没给定位权限',guide:'栈道手册',collect:'声景手册',flow:'水流',dissolution:'溶解',emergence:'出露',deposition:'沉积',huaxi:'华汐',huayu:'华屿',lanhui:'兰蕙',qiyu:'朗嘎'});
 const name=k=>k.split(':').map(x=>N[x]||x).join(' · ')||'（无）',esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -212,7 +212,7 @@ document.getElementById('f').onsubmit=async e=>{e.preventDefault();const msg=doc
  document.getElementById('out').innerHTML=Object.keys(T).filter(ev=>by[ev]).map(ev=>{const rows=by[ev],max=Math.max(...rows.map(x=>x.n));return '<section><h2>'+T[ev]+'</h2><table>'+rows.slice(0,20).map(x=>'<tr><td>'+esc(name(x.k))+'<div class="bar" style="width:'+(x.n/max*100).toFixed(0)+'%"></div></td><td>'+x.n+'</td></tr>').join('')+'</table></section>'}).join('')||'<p>这段时间还没有数据。</p>';
  loadFb();
 };
-const FM={all:'整体体验',tour:'游览打卡',map:'地图与定位',water:'一滴水的旅程',lab:'彩池实验室',sound:'听见黄龙',discover:'发现手记',species:'生灵收集',guide:'数字人导游',shop:'文创'},PG={home:'首页',tour:'游览',play:'互动',services:'服务'};
+const FM={all:'整体体验',tour:'游览打卡',map:'地图与定位',water:'彩池生长游戏',lab:'彩池实验室',sound:'听见黄龙',discover:'发现手记',species:'生灵收集',guide:'数字人导游',shop:'文创'},PG={home:'首页',tour:'游览',play:'互动',services:'服务'};
 async function loadFb(){const box=document.getElementById('fb');const r=await fetch('/api/fb?days='+document.getElementById('d').value,{headers:{Authorization:'Bearer '+t.value}});const j=await r.json().catch(()=>null);
  if(!r.ok||!j){box.hidden=false;box.innerHTML='<h2>游客反馈</h2><p class="err">反馈读取失败</p>';return}box.hidden=false;
  const stars=n=>n?'★'.repeat(n)+'☆'.repeat(5-n):'未打分';

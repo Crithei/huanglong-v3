@@ -1,5 +1,5 @@
 /* 游览页下半部分：「本站攻略 / 沿途设施 / 我的路线」三个面板，以及跳转到游览页的公共入口。
-   一滴水和彩池实验室在底栏「互动」页（pages/play.js），这里只在本站攻略里给提示条。
+   彩池生长游戏和彩池实验室在底栏「互动」页（pages/play.js），这里只在本站攻略里给提示条。
    地图在 tour-map.js。面板切换时地图跟着切换显示景点或设施。 */
 (() => {
   'use strict';
@@ -112,7 +112,7 @@
     parts.push(`你从${names[0]}出发，${done.length > 1 ? `一路走过${names.slice(1, 5).join('、')}${done.length > 5 ? ` 等` : ''}，` : ''}已经收下 <b>${done.length}</b> 枚印章，此刻走到了「${esc(lastS.name)}」${alt(lastS)}。`);
     const play = [];
     if (sp.length) play.push(`点亮了 ${sp.length} 枚生灵徽章（${sp.slice(0, 3).join('、')}${sp.length > 3 ? ' 等' : ''}）`);
-    if (water) play.push(`完成了一滴水 ${water} 章`);
+    if (water) play.push(`完成了彩池生长游戏 ${water} 章`);
     if (birds) play.push(`在声纹栈道贴上了 ${birds} 只鸟`);
     if (fx) play.push(`在发现手记里看过 ${fx} 处`);
     if (play.length) parts.push(`路上你还${play.join('，')}。`);
@@ -181,7 +181,7 @@
 
   /* ---------- 供其他页面调用的入口 ---------- */
   HL.goTour = panel => {
-    if (panel === 'water') { HL.closeSheet(); HL.setPage('play'); return; } // 一滴水和实验室搬到了底栏「互动」页
+    if (panel === 'water') { HL.closeSheet(); HL.setPage('play'); return; } // 彩池生长游戏和实验室搬到了底栏「互动」页
     S.panel = panel || 'station';
     if (S.panel !== 'fac') S.facFocus = null;
     HL.store.save(); HL.setPage('tour');
@@ -259,7 +259,7 @@
     const spLeft = had ? [] : HL.speciesAt(id).filter(x => !S.seen.includes(x.id));
     const spNote = spLeft.length ? `；这一段还有生灵线索「${spLeft.map(x => x.clue.label).join('、')}」，往下看` : '';
     if (had) HL.toast(`已撤回「${idx.station[id].name}」的印章`, { label: '撤销', fn: () => HL.store.restore(before) });
-    else if (fresh.length) HL.toast(`收下印章，解锁一滴水「${fresh[0].label}」${spNote}`, { label: '去看看', fn: () => HL.openWater(fresh[0].id) });
+    else if (fresh.length) HL.toast(`收下印章，解锁彩池生长游戏「${fresh[0].label}」${spNote}`, { label: '去看看', fn: () => HL.openWater(fresh[0].id) });
     else if (HL.isLabStation(id) && !S.lab.stickerAt && !before.visited.some(HL.isLabStation)) {
       HL.toast(`收下印章，可以在彩池实验室收集「池群观察者」贴纸了${spNote}`, { label: '去实验室', fn: () => HL.openLab() });
     }

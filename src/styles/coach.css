@@ -16,7 +16,7 @@
 .sec-h .how-btn { margin-right: auto; align-self: center; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 11px 0 8px; border-radius: 999px; background: rgba(18, 102, 109, .09); color: var(--deep); font-size: 12.5px; font-weight: 600; }
 .sec-h .how-btn .i { width: 16px; height: 16px; }
 
-/* ---------- 一滴水的玩法条：示意图 + 一句玩法 + 带我玩 ---------- */
+/* ---------- 彩池生长游戏的玩法条：示意图 + 一句玩法 + 带我玩 ---------- */
 .water-gesture { display: flex; align-items: center; gap: 12px; margin: 10px 16px 0; padding: 6px 12px 6px 6px; border-radius: 16px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
 .water-gesture .dg { flex: none; width: 116px; height: auto; border-radius: 11px; background: #eef3e8; }
 .water-gesture .t { flex: 1; min-width: 0; }

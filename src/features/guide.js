@@ -6,7 +6,7 @@
    回答对象：{ html: '<p>…</p>', acts?: [{ k, label, primary? }], note?: '回答上方的小字说明' }
    acts 的 k 可用：station（打开本站攻略）、route（看路线）、altitude（高原反应服务）、
    fac:<设施id>（在地图上定位）、filter:<设施类型>（筛选设施）、goto:<景点id>（打开某站）、
-   water:<章节id>（打开一滴水章节）、panel:<面板>（打开游览页面板）、lab:<预设>（打开彩池实验室）、persona:<角色>（换数字人）、
+   water:<章节id>（打开彩池生长游戏章节）、panel:<面板>（打开游览页面板）、lab:<预设>（打开彩池实验室）、persona:<角色>（换数字人）、
    adjust-yes / adjust-no（确认减站）、plan-yes（应用云端给的规划条件）。
    注意：html 会原样插入页面，接入外部回答时必须先转义或做白名单过滤。 */
 (() => {

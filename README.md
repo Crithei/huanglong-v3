@@ -1,6 +1,6 @@
 # 黄龙景区综合服务系统 · 第三版前端骨架
 
-手机竖屏优先的景区服务网页原型，最终面向微信小程序。底部四页为 **首页 / 游览 / 互动 / 服务**：互动页放一滴水四章、彩池实验室、听见黄龙栈道手册和印章、徽章、生灵收集；服务页放服务入口，底部是「我的记录」（路线进度、想去、想要、旅行记录）。
+手机竖屏优先的景区服务网页原型，最终面向微信小程序。底部四页为 **首页 / 游览 / 互动 / 服务**：互动页放彩池生长游戏四章、彩池实验室、听见黄龙栈道手册和印章、徽章、生灵收集；服务页放服务入口，底部是「我的记录」（路线进度、想去、想要、旅行记录）。
 
 这一版沿用第二版设计稿（`huanglong-v2-design`）的视觉，主要整理代码结构，方便多人分工继续开发：
 
@@ -145,5 +145,5 @@ python tools/check.py
 - `assets/sound/flock/`：点云滚动页（`?flock=1`）的五只鸟点云，从和立体检视同一批 Commons 照片生成（作者与授权同下），页面上每只都标了署名。
 - `assets/sound/3d/`：立体检视用的鸟类照片和景深图（景深图由 Depth Anything V2 生成，属于改编），照片来自 Wikimedia Commons：橙翅噪鹛：Sun Jiao (Interaccoonale)（CC BY 4.0）；灰鹡鸰：Petr Knezour（CC BY-SA 4.0）；戴菊：Alexis Lours（CC BY 4.0）；红尾水鸲：Shiv's fotografia（CC BY 4.0）；白顶溪鸲：Shiv's fotografia（CC BY 4.0）。检视页里每张都标了作者、授权和原链接。`pano-blur.webp` 是用栈道实拍拼接模糊的占位全景。
 - `assets/sound/plate-s1.webp` … `plate-s5.webp`：碰一碰动画用的 19 世纪博物画抠图，都是公有领域：John Gould 与 William Hart《亚洲鸟类》（橙翅噪鹛）、Naumann《德国鸟类自然史》（灰鹡鸰）、John Gould《英国鸟类》（戴菊）、Henderson 与 Hume《从拉合尔到叶尔羌》（红尾水鸲）、Frederick John Shore 印度鸟类水彩手稿（白顶溪鸲）。原图来自 Wikimedia Commons，来源链接见 `assets-src/birds/CREDITS.md`，抠图脚本 `tools/plate-cutout.py`。
-- `assets/play/`：首页「随行互动」两张卡片的配图，是本项目一滴水第四章完成态的三维模型和彩池实验室池群画面的截图。
+- `assets/play/`：首页「随行互动」两张卡片的配图，是本项目彩池生长游戏第四章完成态的三维模型和彩池实验室池群画面的截图。
 - 其余插图（景点示意图）由代码生成。

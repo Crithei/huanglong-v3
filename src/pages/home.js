@@ -1,4 +1,4 @@
-/* 首页：主视觉 → 快捷入口 → 精选景观 → 停留示意（沿途色带） → 随行互动（一滴水、彩池实验室、栈道手册、声景手册） → 文创商店。
+/* 首页：主视觉 → 快捷入口 → 精选景观 → 停留示意（沿途色带） → 随行互动（彩池生长游戏、彩池实验室、栈道手册、声景手册） → 文创商店。
    文案和精选景点都在 src/data/（meta.js、cards.js），这里只管排版。 */
 (() => {
   'use strict';
@@ -50,8 +50,8 @@
         <div class="sec-h"><h2 id="h-play">随行互动</h2><span class="aside">五个互动</span></div>
         <div class="play-grid">
           <button class="play-card" type="button" data-act="tab" data-page="play">
-            <span class="shot shot-water"><img src="assets/play/water-final.webp" alt="一滴水第四章「长成彩池」完成后的三维模型" loading="lazy" decoding="async"></span>
-            <div class="t"><b>一滴水的旅程</b></div>
+            <span class="shot shot-water"><img src="assets/play/water-final.webp" alt="彩池生长游戏第四章「长成彩池」完成后的三维模型" loading="lazy" decoding="async"></span>
+            <div class="t"><b>彩池生长游戏</b></div>
           </button>
           <button class="play-card lab" type="button" data-act="lab-open">
             <span class="shot shot-lab"><img src="assets/play/lab-pools.webp" alt="彩池实验室里相连的池群" loading="lazy" decoding="async"></span>

@@ -9,7 +9,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
   /* 图片在框里能移动的最大距离（像素），数值越大看起来离得越远；第三项为真时稍微放大，挪动时框里不露边。
-     一滴水的模型图要完整显示，只挪不放大。 */
+     彩池生长游戏的模型图要完整显示，只挪不放大。 */
   const DEPTH = [
     ['.spot .media img', 22, true],
     ['.play-card .shot-lab img', 14, true],

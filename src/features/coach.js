@@ -4,7 +4,7 @@
      1. 教程 HL.coach.run(id)：压暗四周、圈出目标、手指演示点和拖，旁边一张说明卡，随时能跳过；
      2. 空闲提示：停在互动页几秒没动，手指自己出来指下一步（不压暗，碰一下屏幕就收起；连续出现三次没人理就不再打扰）；
      3. 「怎么玩」弹层 HL.howBtn(id)：一张示意图、三步文字，能从这里开始教程。
-   id：water（一滴水当前章）/ flow / dissolution / emergence / deposition / lab / bank / discover / species。
+   id：water（彩池生长游戏当前章）/ flow / dissolution / emergence / deposition / lab / bank / discover / species。
 
    写一步教程：{ now, done, enter, skip, wait, sheet, ok, go, leave }
      now(c)   每 0.12 秒问一次，返回 { el, to, g, say, key }。el 是要圈出的真实元素，g 是手势 tap / drag，to 是拖动终点；
@@ -25,13 +25,13 @@
 
   /* ================= 玩法文字 ================= */
   const HOW = {
-    flow: { name: '一滴水 · 穿过山林', tile: '换叶子，开水路', short: '三片同形就消掉，给水开路', line: '两片相邻落叶换位置，三片同形就消掉',
+    flow: { name: '彩池生长游戏 · 穿过山林', tile: '换叶子，开水路', short: '三片同形就消掉，给水开路', line: '两片相邻落叶换位置，三片同形就消掉',
       steps: ['点一片落叶，再点旁边一片，两片就换了位置。', '三片同样的叶子排成一线会消掉，露出的地面就能通水。', '从上往下一路打通，水到最底下就过关。岩石绕着走，枝条在旁边消一次就松开。'] },
-    dissolution: { name: '一滴水 · 走进岩层', line: '按住 CO₂ 气团，拖到水滴上松手',
+    dissolution: { name: '彩池生长游戏 · 走进岩层', line: '按住 CO₂ 气团，拖到水滴上松手',
       steps: ['按住画面右边的 CO₂ 气团。', '拖到水滴上再松手。拖不动就点下面的长按钮，效果一样。', '看金色粒子冒出来：水带上 CO₂，就能慢慢溶解石灰岩。'] },
-    emergence: { name: '一滴水 · 遇见天空', line: '点岩块转方向，把裂隙接成一条路',
+    emergence: { name: '彩池生长游戏 · 遇见天空', line: '点岩块转方向，把裂隙接成一条路',
       steps: ['点一下岩块，它会转 90 度。', '让裂隙的开口和上一块对齐，水就流过去，接通的岩块会变蓝。', '六块都接通，泉水就从山坡冒出来。'] },
-    deposition: { name: '一滴水 · 长成彩池', line: '把水滴拖进下一片池子的光环',
+    deposition: { name: '彩池生长游戏 · 长成彩池', line: '把水滴拖进下一片池子的光环',
       steps: ['按住水滴，拖进下面的虚线光环。', '等池沿长高、蓄满水、溢出来，一片新彩池就好了。', '重复三次，三片彩池连成一段。'] },
     lab: { name: '彩池实验室', tile: '调水量，看池子变', short: '拖一下来水，池子跟着涨落',
       steps: ['点「开始演化」，水从最高的池子往下漫。', '展开实验室，拖动「来水」，看池水涨落、池沿长高。', '看到喜欢的一刻，点「留下这次观察」。'] },
@@ -44,12 +44,12 @@
   };
   const real = id => id === 'water' ? S.water.active : id;
   HL.howBtn = id => `<button class="how-btn" type="button" data-act="how" data-id="${id}">${icon('help')}怎么玩</button>`;
-  /* 一滴水每章的玩法条：示意图 + 玩法 + 带我玩 */
+  /* 彩池生长游戏每章的玩法条：示意图 + 玩法 + 带我玩 */
   HL.howLine = id => `${HL.coachArt(id)}<div class="t"><p>${esc(HOW[id].line)}</p>${S.water.chapters[id].won ? '' : `<button class="btn btn-ghost" type="button" data-act="coach" data-id="${id}">${icon('resume')}带我玩</button>`}</div>`;
   HL.act('how', el => {
     const id = real(el.dataset.id), h = HOW[id];
     HL.openSheet({
-      title: `怎么玩 · ${h.name}`,
+      title: `怎么玩 · ${h.name.split(' · ').pop()}`,
       body: `<div class="how-art">${HL.coachArt(id)}</div><ol class="how-steps">${h.steps.map(t => `<li><span>${esc(t)}</span></li>`).join('')}</ol>`,
       foot: `<div class="sheet-foot"><button class="btn btn-primary" type="button" data-act="coach" data-id="${id}">${icon('resume')}带我玩一遍</button></div>`,
     });
@@ -175,7 +175,9 @@
         }, done: () => !!$('#brBtn') },
       { sheet: true, now: () => ({ el: $('#brBtn'), g: 'tap', key: 'br', say: '按一下开始。手机会问能不能用麦克风，选允许' }),
         done: () => { const b = $('#brBtn'), m = $('#brMsg'); return !!(b && (b.classList.contains('is-rec') || m.textContent)); } },
-      { sheet: true, now: () => { const b = $('#brBtn'); return { el: $('.br-view'), key: 'view', dim: false, say: b && b.classList.contains('is-rec') ? `先别说话，听 ${SEC} 秒` : '录不了的话，到浏览器设置里允许麦克风再试' }; },
+      { sheet: true, now: () => { const b = $('#brBtn'), m = $('#brMsg');
+        if (m && m.textContent.includes('断了')) return { el: b, g: 'tap', key: 'again', say: '录音断了，再按一下重新录' }; // 录到一半切去了别的应用
+        return { el: $('.br-view'), key: 'view', dim: false, say: b && b.classList.contains('is-rec') ? `先别说话，听 ${SEC} 秒` : '录不了的话，到浏览器设置里允许麦克风再试' }; },
         done: () => { const o = $('#brOut'); return !!(o && !o.hidden); }, get leave() { const b = $('#brBtn'); return b && b.classList.contains('is-rec') ? '' : '知道了'; } },
       { sheet: true, now: () => ({ el: $('#brOut [data-act="bank-save"]'), key: 'save', say: '录好了。人在现场就贴进手册，只是试录就直接关掉' }), ok: '知道了' },
     ] },

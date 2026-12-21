@@ -391,6 +391,7 @@
 .bk-spec-meta small { font-size: 10px; color: #8a7a58; }
 .bk-spec-meta button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #2a2418; color: #fff; }
 .bk-spec-meta button .i { width: 13px; height: 13px; }
+.bk-spec-meta .bk-card { width: auto; display: inline-flex; align-items: center; gap: 3px; padding: 0 9px 0 7px; border-radius: 13px; background: none; border: 1px solid #b9a77e; color: #5a4e36; font-size: 10.5px; font-weight: 600; }
 .pc-strip.bk-kind { padding: 1px 8px 2px; font-size: 10.5px; color: #fff; background: var(--k, #2e6e66); }
 .bk-solo { margin-top: 10px; }
 .bk-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; margin-top: 8px; }
@@ -444,3 +445,7 @@
   .br-btn:not(.is-rec) i { animation: br-pulse 2.4s ease-in-out infinite; }
 }
 @keyframes br-pulse { 50% { box-shadow: 0 0 0 9px #fbefe2, 0 0 0 10px #e8c9b8; } }
+
+/* 声音纪念图（features/keepsake.js）：导出前的预览 */
+.ks-img { display: block; width: auto; max-width: 100%; height: auto; max-height: 56vh; margin: 2px auto 0; border-radius: 6px; box-shadow: 0 6px 22px rgba(40, 28, 8, .28); -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto; }
+.ks-note { text-align: center; }
