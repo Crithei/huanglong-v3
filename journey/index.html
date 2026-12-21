@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>黄龙的一天 · 黄龙伴游</title>
+<meta name="description" content="跟着一位游客过完在黄龙的一天：排路线、到站打卡、听伴游解说、碰展牌听鸟、录瀑布、玩彩池、问导游、翻护照。右边手机里是真实的黄龙伴游网站。">
+<!-- 宣传片式的介绍页（/present/ 是逐项讲功能的详细版）。
+     左边按时间顺序讲一天的旅途，一幕一屏；右边手机里嵌真实网站（../index.html?demo=journey，单独的演示存档，每次打开清空，不计统计），每幕自动切到对应功能。
+     重点讲到站打卡（五处打卡，左边列出这一下解锁了什么，是打卡前后对比算出来的）和伴游解说（本站攻略的几段解说、数字人导游）。
+     声音：assets/audio/ 里四段开放许可的录音（来源见页尾），用 Web Audio 播放，打开页面时要点一下才有声音（浏览器规定）。
+     录音那一幕：播放瀑布录音，用网站自己的声纹圆盘（HL.soundDisc）边听边画，录完用 HL.keepsake 生成纪念图并存进演示存档。
+     改剧情：改下面的 SCENES。apply(h) 把手机调成这一幕的样子，h 是手机里网站的 HL。 -->
+<style>
+  :root {
+    --ink: #10231e; --deep: #12666d; --pool: #4cc3c2; --gold: #d9b25f; --paper: #f6eedc;
+    --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", STSong, SimSun, serif;
+    --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --ph: .8; /* 手机缩放，脚本按窗口算 */
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: #08130f; color: #fff; font: 16px/1.7 var(--sans); overflow: hidden; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
+  a { color: inherit; }
+
+  /* ---------- 背景：每幕一张实景，慢慢推近 ---------- */
+  .bgs { position: fixed; inset: 0; z-index: 0; }
+  .bg { position: absolute; inset: -4%; background: center / cover no-repeat; opacity: 0; transition: opacity 1.4s ease; }
+  .bg.on { opacity: 1; animation: drift 18s ease-out both; }
+  @keyframes drift { from { transform: scale(1.08) translate3d(1.5%, 1%, 0); } to { transform: scale(1) translate3d(0, 0, 0); } }
+  .tint { position: fixed; inset: 0; z-index: 1; pointer-events: none; transition: background 1.6s ease;
+    background: linear-gradient(90deg, rgba(5, 14, 11, .88) 0%, rgba(5, 14, 11, .55) 46%, rgba(5, 14, 11, .2) 100%), var(--sky, transparent); }
+  .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .09; mix-blend-mode: overlay;
+    background-image: radial-gradient(rgba(255, 255, 255, .8) .6px, transparent .7px); background-size: 3px 3px; }
+
+  /* ---------- 顶栏：品牌、一天的时间带、声音和放映 ---------- */
+  .top { position: fixed; z-index: 20; left: 0; right: 0; top: 0; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 28px; padding: 18px 32px; }
+  .brand { font: 600 17px/1 var(--serif); letter-spacing: .12em; text-decoration: none; white-space: nowrap; }
+  .brand small { margin-left: 8px; font: 400 12px var(--sans); letter-spacing: .2em; opacity: .6; }
+  .day { position: relative; height: 34px; max-width: 620px; justify-self: center; width: 100%; }
+  .day-line { position: absolute; left: 0; right: 0; top: 16px; height: 2px; border-radius: 2px;
+    background: linear-gradient(90deg, #f0b8a0, #f6e7b4 30%, #ffffff 55%, #f6dfa0 80%, #f09a6a); opacity: .55; }
+  .day-dot { position: absolute; top: 12px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: rgba(255, 255, 255, .35); transition: background .4s; }
+  .day-dot.past { background: rgba(255, 255, 255, .8); }
+  .day-dot::after { content: attr(data-t); position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font: 500 10px var(--sans); letter-spacing: .04em; opacity: 0; white-space: nowrap; transition: opacity .3s; }
+  .day-dot:hover::after, .day-dot.now::after { opacity: .85; }
+  .sun { position: absolute; top: 7px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: radial-gradient(circle, #fff6d8 0 35%, #f5c96a 36% 62%, rgba(245, 201, 106, 0) 64%);
+    box-shadow: 0 0 22px 6px rgba(245, 201, 106, .45); transition: left 1.4s cubic-bezier(.6, 0, .2, 1); pointer-events: none; }
+  .ctrl { display: flex; gap: 8px; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border-radius: 18px; font-size: 13.5px;
+    background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); backdrop-filter: blur(8px); transition: background .2s; }
+  .pill:hover { background: rgba(255, 255, 255, .18); }
+  .pill svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .pill.on { background: #fff; color: var(--ink); }
+
+  /* ---------- 一幕一屏 ---------- */
+  .reel { position: fixed; inset: 0; z-index: 5; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; }
+  .reel::-webkit-scrollbar { display: none; }
+  .scene { height: 100vh; height: 100svh; scroll-snap-align: start; scroll-snap-stop: always; display: flex; align-items: center; padding: 96px 0 72px calc(5vw + 8px); }
+  .cap { width: min(600px, 44vw); }
+  .cap > * { opacity: 0; transform: translateY(22px); transition: opacity .9s ease, transform .9s cubic-bezier(.2, .7, .2, 1); }
+  .scene.on .cap > * { opacity: 1; transform: none; }
+  .scene.on .cap > :nth-child(2) { transition-delay: .12s; } .scene.on .cap > :nth-child(3) { transition-delay: .26s; }
+  .scene.on .cap > :nth-child(4) { transition-delay: .42s; } .scene.on .cap > :nth-child(5) { transition-delay: .56s; } .scene.on .cap > :nth-child(6) { transition-delay: .7s; }
+  .when { display: flex; align-items: baseline; gap: 16px; margin-bottom: 14px; }
+  .when b { font: 300 64px/1 var(--sans); letter-spacing: .02em; font-variant-numeric: tabular-nums; }
+  .when span { font: 500 15px var(--serif); letter-spacing: .3em; opacity: .8; }
+  .cap h2 { margin: 0 0 16px; font: 700 clamp(30px, 3.6vw, 50px)/1.22 var(--serif); letter-spacing: .02em; text-wrap: balance; text-shadow: 0 2px 24px rgba(0, 0, 0, .35); }
+  .lede { margin: 0; max-width: 30em; font-size: 17.5px; line-height: 1.8; color: rgba(255, 255, 255, .84); }
+  .fact { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 6px 14px; border-radius: 999px; font-size: 13.5px; color: #fff3d0; background: rgba(217, 178, 95, .18); box-shadow: inset 0 0 0 1px rgba(217, 178, 95, .45); }
+  .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .act { white-space: nowrap; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 15px; font-weight: 600; background: #fff; color: var(--ink); transition: transform .15s, box-shadow .2s; }
+  .act:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(0, 0, 0, .3); }
+  .act.ghost { background: rgba(255, 255, 255, .12); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+  .act.done { background: var(--pool); color: #06302c; }
+
+  /* 声音按钮：一只鸟 + 名字 + 播放进度环 */
+  .sounds { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 26px; }
+  .snd { position: relative; display: grid; grid-template-columns: 64px auto; align-items: center; gap: 12px; padding: 8px 18px 8px 8px; border-radius: 44px; text-align: left;
+    background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); backdrop-filter: blur(10px); transition: background .2s, transform .2s; }
+  .snd:hover { background: rgba(255, 255, 255, .18); transform: translateY(-2px); }
+  .snd .face { position: relative; width: 64px; height: 64px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #f6eedc, #d8cba8); overflow: visible; }
+  .snd .face img { position: absolute; left: -6px; top: -8px; width: 76px; height: 76px; object-fit: contain; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .35)); transition: transform .4s; }
+  .snd.play .face img { animation: chirp .5s ease-in-out infinite alternate; }
+  @keyframes chirp { from { transform: rotate(-4deg) translateY(0); } to { transform: rotate(3deg) translateY(-3px); } }
+  .snd .ring { position: absolute; inset: -4px; width: 72px; height: 72px; transform: rotate(-90deg); pointer-events: none; }
+  .snd .ring circle { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 214; stroke-dashoffset: 214; }
+  .snd .wave { position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; }
+  .snd.play .wave { animation: ripple 1.6s ease-out infinite; box-shadow: 0 0 0 0 rgba(217, 178, 95, .6); }
+  @keyframes ripple { to { box-shadow: 0 0 0 22px rgba(217, 178, 95, 0); } }
+  .snd b { display: block; font: 600 16px/1.3 var(--serif); }
+  .snd small { display: block; font-size: 12px; opacity: .7; }
+  .snd .hint { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 12px; color: var(--gold); }
+
+  /* 录音台 */
+  .rec { display: flex; align-items: center; gap: 28px; margin-top: 26px; }
+  .rec-disc { position: relative; flex: none; width: 210px; height: 210px; border-radius: 50%; box-shadow: 0 18px 50px rgba(0, 0, 0, .5); }
+  .rec-disc canvas { width: 100%; height: 100%; display: block; border-radius: 50%; }
+  .rec-hand { position: absolute; left: 50%; top: 50%; width: 2px; height: 46%; margin-left: -1px; transform-origin: 50% 0; background: linear-gradient(#fff, rgba(255, 255, 255, 0));
+    transform: rotate(calc(var(--a0, 0rad) + var(--p, 0) * 360deg + 180deg)); opacity: 0; transition: opacity .3s; }
+  .rec.going .rec-hand { opacity: .9; }
+  .rec-side { display: grid; gap: 10px; justify-items: start; }
+  .rec-btn { display: inline-flex; align-items: center; gap: 12px; height: 56px; padding: 0 24px 0 10px; border-radius: 28px; font-size: 16px; font-weight: 600; background: #fff; color: var(--ink); }
+  .rec-btn i { width: 38px; height: 38px; border-radius: 50%; background: #d9473a; box-shadow: 0 0 0 5px rgba(217, 71, 58, .2); transition: border-radius .3s, transform .3s; }
+  .rec.going .rec-btn i { border-radius: 8px; transform: scale(.62); animation: pulse 1s ease-in-out infinite alternate; }
+  @keyframes pulse { to { box-shadow: 0 0 0 10px rgba(217, 71, 58, 0); } }
+  .rec-msg { font-size: 13.5px; color: rgba(255, 255, 255, .75); min-height: 1.7em; }
+  .card { position: fixed; z-index: 30; left: 46%; top: 52%; width: min(300px, 21vw); margin: 0; transform: translateY(-50%) rotate(-4deg) scale(.6); opacity: 0; pointer-events: none;
+    transition: transform .9s cubic-bezier(.2, .9, .2, 1.1), opacity .5s; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .55)); }
+  .card.show { transform: translateY(-50%) rotate(-4deg) scale(1); opacity: 1; pointer-events: auto; }
+  .card img { display: block; width: 100%; border-radius: 6px; }
+  .card figcaption { margin-top: 10px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, .85); }
+  .card button { position: absolute; top: -12px; right: -12px; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 18px; line-height: 30px; }
+
+  /* 片尾 */
+  .end .cap { width: min(640px, 56vw); }
+  .end-row { display: flex; align-items: center; gap: 22px; margin-top: 28px; }
+  .qr { flex: none; width: 132px; height: 132px; padding: 10px; border-radius: 16px; background: var(--paper); }
+  .qr canvas { width: 100%; height: 100%; display: block; }
+  .credits { margin-top: 26px; font-size: 12.5px; color: rgba(255, 255, 255, .62); }
+  .credits summary { cursor: pointer; color: rgba(255, 255, 255, .8); }
+  .credits ul { margin: 8px 0 0; padding-left: 1.2em; max-height: 26vh; overflow: auto; }
+  .credits a { color: rgba(255, 255, 255, .8); }
+
+  /* 重点功能的小标签 */
+  .tag { display: inline-flex; margin-bottom: 12px; padding: 3px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; letter-spacing: .2em; color: #06302c; background: var(--pool); }
+  /* 到站打卡解锁清单 */
+  .unlock { margin-top: 18px; }
+  .ul-h { margin: 10px 0 8px; font-size: 12px; letter-spacing: .25em; color: rgba(255, 255, 255, .6); }
+  .ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .ul li { display: grid; grid-template-columns: 42px 1fr; gap: 10px; align-items: center; padding: 7px 12px 7px 7px; border-radius: 14px;
+    background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); backdrop-filter: blur(8px); }
+  .ul.here li { background: rgba(255, 255, 255, .05); }
+  .unlock.go .ul li, .umap .ul li { animation: pop .55s var(--d) cubic-bezier(.2, .9, .3, 1.2) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+  .ul-i { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; color: var(--gold); background: rgba(255, 255, 255, .13); }
+  .ul-i svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .ul-i.pic { background: radial-gradient(circle at 50% 40%, #f6eedc, #d8cba8); }
+  .ul-i img { width: 100%; height: 100%; object-fit: contain; }
+  .ul-i.sil img { filter: brightness(0) opacity(.72); transform: scale(.84); }
+  .ul b { display: block; font-size: 13.5px; line-height: 1.35; font-weight: 600; }
+  .ul small { display: block; font-size: 11.5px; line-height: 1.4; color: rgba(255, 255, 255, .66); }
+  /* 14 站解锁地图 */
+  .umap { margin-top: 20px; }
+  .um-row { position: relative; display: grid; grid-template-columns: repeat(14, 1fr); }
+  .um-row::before { content: ""; position: absolute; left: 3.5%; right: 3.5%; top: 14px; height: 2px; background: rgba(255, 255, 255, .25); }
+  .um-dot { position: relative; display: grid; justify-items: center; padding: 0; }
+  .um-dot i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--sans); font-style: normal; background: #132a24; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); transition: transform .25s, background .25s; }
+  .um-dot.main i { box-shadow: inset 0 0 0 2.5px var(--gold); }
+  .um-dot.got i { background: var(--pool); color: #06302c; }
+  .um-dot.sel i { transform: scale(1.28); background: #fff; color: var(--ink); }
+  .um-dot span { position: absolute; top: 36px; white-space: nowrap; font-size: 11px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .um-dot:hover span { opacity: .85; }
+  .um-det { margin-top: 26px; }
+  .um-name b { margin-right: 10px; font: 700 21px var(--serif); }
+  .um-name small { font-size: 12.5px; color: rgba(255, 255, 255, .7); }
+  /* 伴游解说 */
+  .narr { margin-top: 20px; padding: 16px 18px; border-radius: 18px; background: rgba(8, 20, 16, .55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); backdrop-filter: blur(10px); }
+  .nr-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .nr-tabs button { height: 30px; padding: 0 12px; border-radius: 15px; font-size: 13px; background: rgba(255, 255, 255, .08); }
+  .nr-tabs button[aria-selected="true"] { background: #fff; color: var(--ink); font-weight: 600; }
+  .nr-txt { margin: 0; min-height: 7.4em; font: 16px/1.85 var(--serif); }
+  .nr-txt::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -2px; background: var(--gold); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .nr-hl { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .nr-hl li { padding: 3px 10px; border-radius: 999px; font-size: 12px; color: #fff3d0; background: rgba(217, 178, 95, .16); }
+  /* 导游 */
+  .guide-box { margin-top: 20px; }
+  .gd-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .gd-p { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: 16px; text-align: center; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+  .gd-p.on { background: rgba(76, 195, 194, .22); box-shadow: inset 0 0 0 1.5px var(--pool); }
+  .gd-p img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; background: #e9e2cf; }
+  .gd-p b { display: block; font: 600 14px var(--serif); }
+  .gd-p small { display: block; font-size: 11px; line-height: 1.3; opacity: .7; }
+  .gd-q { margin-top: 12px; } .gd-q .act { height: 38px; padding: 0 14px; font-size: 13.5px; }
+  /* 护照成绩单 */
+  .pass { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+  .pass div { padding: 12px 8px; border-radius: 16px; text-align: center; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
+  .pass b { display: block; font: 300 34px/1.1 var(--sans); } .pass b small { margin-left: 2px; font-size: 13px; opacity: .6; }
+  .pass span { display: block; margin-top: 4px; font-size: 12px; line-height: 1.35; opacity: .78; }
+
+  /* ---------- 手机：真实网站 ---------- */
+  .phone-wrap { position: fixed; z-index: 10; right: calc(5vw - 10px); top: 50%; width: 390px; height: 844px; transform: translateY(-50%) scale(var(--ph)); transform-origin: right center; transition: transform .6s ease; }
+  .phone { width: 100%; height: 100%; border-radius: 46px; overflow: hidden; background: #edf3ef; box-shadow: 0 0 0 11px #0b1a16, 0 0 0 12px rgba(255, 255, 255, .14), 0 40px 90px rgba(0, 0, 0, .6); }
+  .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .phone-tip { position: absolute; left: 0; right: 0; bottom: -46px; text-align: center; font-size: 15px; color: rgba(255, 255, 255, .6); }
+  .phone-fab, .phone-x { display: none; }
+
+  /* ---------- 开场遮罩：点一下才有声音 ---------- */
+  .gate { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; text-align: center; padding: 24px;
+    background: radial-gradient(120% 90% at 50% 100%, rgba(18, 102, 109, .5), rgba(5, 12, 10, .96) 70%); transition: opacity .9s ease, visibility .9s; }
+  .gate.off { opacity: 0; visibility: hidden; }
+  .gate h1 { margin: 0 0 12px; font: 700 clamp(34px, 5.4vw, 68px)/1.15 var(--serif); letter-spacing: .06em; }
+  .gate p { margin: 0 0 30px; color: rgba(255, 255, 255, .72); }
+  .gate .go { height: 58px; padding: 0 32px; border-radius: 29px; font-size: 17px; font-weight: 600; background: #fff; color: var(--ink); display: inline-flex; align-items: center; gap: 10px; }
+  .gate .go svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .gate .mute { display: block; margin: 16px auto 0; font-size: 14px; color: rgba(255, 255, 255, .6); text-decoration: underline; text-underline-offset: 4px; }
+  .gate small { display: block; margin-top: 34px; font-size: 12.5px; color: rgba(255, 255, 255, .45); }
+  .eq { display: inline-flex; gap: 3px; align-items: flex-end; height: 18px; margin-bottom: 26px; }
+  .eq i { width: 3px; background: var(--gold); border-radius: 2px; animation: eq 1s ease-in-out infinite alternate; }
+  .eq i:nth-child(2) { animation-delay: -.3s; } .eq i:nth-child(3) { animation-delay: -.6s; } .eq i:nth-child(4) { animation-delay: -.15s; } .eq i:nth-child(5) { animation-delay: -.45s; }
+  @keyframes eq { from { height: 4px; } to { height: 18px; } }
+
+  .scroll-hint { position: fixed; z-index: 6; left: calc(5vw + 8px); bottom: 26px; font-size: 12.5px; letter-spacing: .2em; color: rgba(255, 255, 255, .55); transition: opacity .6s; }
+  .scroll-hint i { display: inline-block; margin-left: 8px; animation: bob 1.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(5px); } }
+
+  /* ---------- 窄屏：手机画面收进按钮里，点开再看 ---------- */
+  @media (max-width: 900px) {
+    .top { padding: 12px 16px; gap: 12px; grid-template-columns: auto auto; }
+    .day { display: none; }
+    .ctrl { justify-self: end; }
+    .pill span { display: none; } .pill { padding: 0 11px; }
+    .scene { padding: 84px 22px 110px; align-items: flex-end; }
+    .cap, .end .cap { width: 100%; }
+    .when b { font-size: 46px; }
+    .lede { font-size: 16px; }
+    .tint { background: linear-gradient(0deg, rgba(5, 14, 11, .92) 0%, rgba(5, 14, 11, .6) 55%, rgba(5, 14, 11, .25) 100%); }
+    .phone-wrap { right: 50%; transform: translate(50%, -50%) scale(var(--ph)); transform-origin: center; opacity: 0; pointer-events: none; transition: opacity .35s; }
+    body.peek .phone-wrap { opacity: 1; pointer-events: auto; }
+    body.peek::before { content: ""; position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, .7); }
+    .phone-tip { display: none; }
+    .phone-fab { display: inline-flex; position: fixed; z-index: 12; right: 16px; bottom: 22px; }
+    .phone-x { display: grid; position: fixed; z-index: 12; right: 16px; top: 16px; width: 40px; height: 40px; place-items: center; border-radius: 50%; background: #fff; color: var(--ink); font-size: 22px; opacity: 0; pointer-events: none; }
+    body.peek .phone-x { opacity: 1; pointer-events: auto; }
+    body.peek .phone-fab { display: none; }
+    .rec { gap: 16px; } .rec-disc { width: 140px; height: 140px; }
+    .card { left: 50%; width: min(280px, 72vw); transform: translate(-50%, -50%) rotate(-3deg) scale(.6); }
+    .card.show { transform: translate(-50%, -50%) rotate(-3deg) scale(1); }
+    .snd { grid-template-columns: 52px auto; } .snd .face { width: 52px; height: 52px; } .snd .face img { width: 62px; height: 62px; } .snd .ring { width: 60px; height: 60px; }
+    .ul { gap: 6px; } .ul li { grid-template-columns: 32px 1fr; gap: 7px; padding: 5px 8px 5px 5px; } .ul-i { width: 32px; height: 32px; } .ul-i svg { width: 17px; height: 17px; }
+    .ul b { font-size: 12.5px; } .ul small { display: none; }
+    .um-dot i { width: 20px; height: 20px; font-size: 10px; } .um-row::before { top: 10px; } .um-det { margin-top: 14px; }
+    .pass { grid-template-columns: repeat(3, 1fr); gap: 8px; } .pass b { font-size: 26px; }
+    .gd-p img { width: 40px; height: 40px; } .gd-p small { display: none; }
+    .nr-txt { min-height: 6em; font-size: 15px; }
+    .scroll-hint { display: none; }
+  }
+  /* 小屏手机（比如 320×568）：字号、按钮、鸟都收紧，一屏放得下 */
+  @media (max-width: 900px) and (max-height: 760px) {
+    .scene { padding: 64px 18px 78px; }
+    .when { margin-bottom: 6px; gap: 10px; } .when b { font-size: 34px; } .when span { font-size: 13px; }
+    .cap h2 { margin-bottom: 8px; font-size: 24px; }
+    .lede { font-size: 14px; line-height: 1.65; }
+    .fact { margin-top: 10px; padding: 4px 11px; font-size: 12px; }
+    .sounds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .snd { grid-template-columns: 1fr; justify-items: center; gap: 4px; padding: 8px 4px 8px; border-radius: 18px; text-align: center; }
+    .snd .face { width: 46px; height: 46px; } .snd .face img { left: -5px; top: -6px; width: 56px; height: 56px; } .snd .ring { width: 54px; height: 54px; }
+    .snd b { font-size: 13.5px; } .snd small { display: none; } .snd .hint { margin: 0; font-size: 11px; }
+    .acts { margin-top: 14px; gap: 8px; } .act { height: 38px; padding: 0 14px; font-size: 14px; }
+    .rec { margin-top: 14px; gap: 14px; } .rec-disc { width: 112px; height: 112px; } .rec-btn { height: 46px; padding: 0 16px 0 6px; font-size: 14px; } .rec-btn i { width: 32px; height: 32px; }
+    .end-row { margin-top: 14px; gap: 14px; } .qr { width: 96px; height: 96px; padding: 7px; border-radius: 12px; }
+    .scene.ck .lede, .scene.um .lede, .scene.um .ul.here, .scene.um .ul + .ul-h, .um-name small { display: none; }
+    .tag { margin-bottom: 6px; font-size: 11px; }
+    .ul-h { margin: 6px 0 5px; font-size: 11px; }
+    .narr { padding: 10px 12px; margin-top: 12px; } .nr-tabs button { height: 26px; padding: 0 9px; font-size: 12px; } .nr-txt { min-height: 5.6em; font-size: 13.5px; line-height: 1.7; } .nr-hl { display: none; }
+    .gd-row { gap: 6px; } .gd-p { padding: 6px 4px; } .gd-p img { width: 34px; height: 34px; } .guide-box { margin-top: 12px; }
+    .pass { margin-top: 12px; } .pass div { padding: 8px 4px; } .pass b { font-size: 22px; }
+    .credits { margin-top: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bg.on, .snd.play .face img, .eq i, .scroll-hint i { animation: none; }
+    .cap > * { transition: opacity .3s; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bgs" id="bgs" aria-hidden="true"></div>
+<div class="tint" id="tint"></div>
+<div class="grain"></div>
+
+<header class="top">
+  <a class="brand" href="../" title="打开黄龙伴游">黄龙伴游<small>一天</small></a>
+  <nav class="day" id="day" aria-label="一天的时间线"><div class="day-line"></div><i class="sun" id="sun"></i></nav>
+  <div class="ctrl">
+    <button class="pill" id="sndBtn" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" id="sndIco"></svg><span id="sndTxt">声音</span></button>
+    <button class="pill" id="playBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path id="playIco" d="M8 5.5v13l11-6.5z"/></svg><span id="playTxt">自动放映</span></button>
+  </div>
+</header>
+
+<main class="reel" id="reel"></main>
+<div class="scroll-hint" id="hint">往下滑，开始这一天<i>↓</i></div>
+
+<aside class="phone-wrap" id="phoneWrap" aria-label="手机里的黄龙伴游">
+  <div class="phone"><iframe id="app" title="黄龙伴游（演示存档）" src="../index.html?demo=journey"></iframe></div>
+  <p class="phone-tip">手机里是真实网站，可以直接点</p>
+</aside>
+<button class="pill phone-fab" id="phoneFab" type="button"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/></svg>看手机里</button>
+<button class="phone-x" id="phoneX" type="button" aria-label="收起手机画面">×</button>
+
+<figure class="card" id="card" aria-live="polite"><img alt="刚生成的声音纪念图"><figcaption>刚录的纪念图，手机里也能保存</figcaption><button type="button" id="cardX" aria-label="收起纪念图">×</button></figure>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
+  <div>
+    <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 id="gateT">黄龙的一天</h1>
+    <p>从进沟到五彩池：到站打卡，听伴游解说，听瀑布和鸟叫，看一部手机怎么陪你走完。</p>
+    <button class="go" type="button" id="goSound"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>打开声音，出发</button>
+    <button class="mute" type="button" id="goMute">先静音看</button>
+    <small>建议戴耳机，电脑横屏效果最好</small>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const app = $('#app'), win = () => app.contentWindow;
+  const H = () => { try { const h = win() && win().HL; return h && h.S ? h : null; } catch (e) { return null; } };
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- 声音：四段开放许可的录音（出处见 CREDITS） ---------- */
+  const AUDIO = {
+    waterfall: '../assets/audio/waterfall.mp3',
+    laughingthrush: '../assets/audio/laughingthrush.mp3',
+    redstart: '../assets/audio/redstart.mp3',
+    goldcrest: '../assets/audio/goldcrest.mp3',
+  };
+  const CREDITS = [
+    ['橙翅噪鹛鸣唱', 'Jelle Scharringa，xeno-canto XC1028321，2025 年 5 月录于四川阿坝州，海拔 3100 米', 'CC BY-NC-SA 4.0', 'https://xeno-canto.org/1028321'],
+    ['红尾水鸲鸣唱', 'JJSUN，xeno-canto XC1070708，2021 年 5 月录于四川巴朗山，海拔 3700 米', 'CC BY-NC-SA 4.0', 'https://xeno-canto.org/1070708'],
+    ['戴菊鸣唱', 'Nikita Panfilov，xeno-canto XC568419，经 Wikimedia Commons', 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Regulus_regulus_-_Goldcrest_XC568419.mp3'],
+    ['瀑布水声', 'Benzband，Wikimedia Commons「Water fall.ogg」', 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Water_fall.ogg'],
+  ];
+  const A = { ctx: null, master: null, buf: {}, beds: {}, on: false, shot: null };
+  async function audioStart(on) {
+    A.on = on;
+    if (!A.ctx) {
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return;
+      A.ctx = new C(); A.master = A.ctx.createGain(); A.master.gain.value = on ? 1 : 0; A.master.connect(A.ctx.destination);
+      await Promise.all(Object.entries(AUDIO).map(async ([k, u]) => {
+        try { const b = await (await fetch(u)).arrayBuffer(); A.buf[k] = await new Promise((ok, no) => A.ctx.decodeAudioData(b, ok, no)); } catch (e) { /* 少一段声音不影响看 */ }
+      }));
+    }
+    if (A.ctx.state === 'suspended') await A.ctx.resume();
+    setMaster(on);
+  }
+  function setMaster(on) {
+    A.on = on;
+    if (A.ctx) { const g = A.master.gain, t = A.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(on ? 1 : 0, t + .5); }
+    $('#sndBtn').setAttribute('aria-pressed', String(on)); $('#sndTxt').textContent = on ? '声音开' : '静音';
+    $('#sndIco').innerHTML = on ? '<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>' : '<path d="M4 9.5v5h4l5 4v-13l-5 4z"/><path d="m17 9.5 5 5m0-5-5 5"/>';
+  }
+  /* 环境声：循环播放，换幕时淡入淡出 */
+  function bed(name, vol) {
+    if (!A.ctx) return;
+    const t = A.ctx.currentTime;
+    for (const [k, b] of Object.entries(A.beds)) if (k !== name) { b.g.gain.cancelScheduledValues(t); b.g.gain.setValueAtTime(b.g.gain.value, t); b.g.gain.linearRampToValueAtTime(0, t + 1.6); }
+    if (!name || !A.buf[name]) return;
+    let b = A.beds[name];
+    if (!b) {
+      const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[name]; s.loop = true; g.gain.value = 0;
+      s.connect(g); g.connect(A.master); s.start(); b = A.beds[name] = { s, g };
+    }
+    b.g.gain.cancelScheduledValues(t); b.g.gain.setValueAtTime(b.g.gain.value, t); b.g.gain.linearRampToValueAtTime(vol, t + 1.8);
+  }
+  let bedNow = [null, 0];
+  const duck = v => { const [n, vol] = bedNow; if (n) bed(n, vol * v); };
+  /* 单段声音（鸟鸣）：同一时间只放一段，环境声先压低 */
+  function play(name, el) {
+    stopShot();
+    if (!A.ctx || !A.buf[name]) return;
+    const s = A.ctx.createBufferSource(), g = A.ctx.createGain(); s.buffer = A.buf[name]; g.gain.value = 1; s.connect(g); g.connect(A.master);
+    const t0 = A.ctx.currentTime, dur = s.buffer.duration;
+    A.shot = { s, el, raf: 0 };
+    duck(.35);
+    if (el) {
+      el.classList.add('play');
+      const ring = el.querySelector('.ring circle');
+      const step = () => { if (!A.shot || A.shot.s !== s) return; const p = Math.min(1, (A.ctx.currentTime - t0) / dur); ring.style.strokeDashoffset = 214 * (1 - p); A.shot.raf = requestAnimationFrame(step); };
+      step();
+    }
+    s.onended = () => { if (A.shot && A.shot.s === s) stopShot(); };
+    s.start();
+  }
+  function stopShot() {
+    const x = A.shot; if (!x) return; A.shot = null;
+    try { x.s.onended = null; x.s.stop(); } catch (e) { /* 已停 */ }
+    cancelAnimationFrame(x.raf);
+    if (x.el) { x.el.classList.remove('play'); x.el.querySelector('.ring circle').style.strokeDashoffset = 214; }
+    duck(1);
+  }
+
+  /* ---------- 剧本：一天二十二幕 ----------
+     字段：t 时间、place 地点、tag 小标签（重点功能）、bg 背景、title / lede、acts 按钮 [文字, (h, 按钮) => …]、
+     sounds 鸟、cue 进场自动响的鸟、bed 环境声 [名字, 音量]、dur 自动放映停留毫秒、apply(h) 把手机调成这一幕。
+     ck: 站 id —— 进这一幕就在手机里到站打卡，左边列出这一下解锁了什么（按打卡前后的存档比出来，不是写死的）。
+     narr: 站 id —— 伴游解说面板，内容取自网站的景点资料。umap —— 14 站解锁地图。guide —— 四位导游和几个问题。pass —— 护照成绩单。 */
+  const close = h => { h.closeSheet(); win().document.querySelectorAll('.dv-close').forEach(b => b.click()); };
+  const toTop = (h, sel, off = 0) => setTimeout(() => { const el = win().document.querySelector(sel); if (!el) return; el.scrollIntoView({ block: 'start' }); const box = el.closest('.page'); if (box) box.scrollTop -= off; }, 260);
+  const toMid = (h, sel) => setTimeout(() => { const el = win().document.querySelector(sel); if (el) el.scrollIntoView({ block: 'center' }); }, 320);
+  const BIRD = (snd, img, name, note) => ({ snd, img, name, note });
+  /* 导游回答走网站内置的规则回答（本机算，不调云端大模型），放映时自动问也不花钱 */
+  function askLocal(h, q) {
+    const g = h.guide, orig = g.provider;
+    if (orig !== g.rules) g.provider = Object.assign(Object.create(orig), { reply: (qq, c) => g.rules.reply(qq, c) });
+    if (win().document.querySelector('#chat')) h.actions.ask({ dataset: { q } }); else h.openGuide(q);
+    setTimeout(() => { g.provider = orig; }, 1500);
+  }
+  const SCENES = [
+    { t: '06:50', place: '出发前', bg: '../assets/hero.webp', sky: 'rgba(240,170,140,.10)',
+      title: '黄龙的一天，从一部手机开始', lede: '跟着一位游客，从进沟走到五彩池。不用装 App，扫码或者手机碰一下展牌就能打开。往下滑，右边的手机会跟着这一天往前走。',
+      bed: ['waterfall', .1], apply: h => { close(h); h.setPage('home'); toTop(h, '#p-home .hero'); } },
+    { t: '07:10', place: '出发前', bg: '../assets/five-colored-pond.jpg', sky: 'rgba(240,190,150,.08)',
+      title: '先认识要去的地方', lede: '14 个景点各有一页：实景照片、看点清单、海拔和池数，传说与成因收在折叠区。照片能转着看出远近层次，喜欢就点红心收进「想去」。',
+      acts: [['立体检视五彩池', h => { close(h); h.depthView.openScene('five-color-pond'); }], ['看黄龙古寺', h => { close(h); h.openStation('huanglong-ancient-temple'); }]],
+      apply: h => { close(h); h.setPage('home'); h.openStation('five-color-pond'); } },
+    { t: '07:40', place: '去黄龙的路上', bg: '../assets/photos/jinsha-pudi.jpg', sky: 'rgba(240,200,150,.08)',
+      title: '只有半天？先把路线排好', lede: '选好能玩多久、走多快、爱看什么、坐不坐索道，路线自动排好。时间不够的站改成「路过」，地图上变成空心点，依然顺路经过。',
+      acts: [['只有 4.5 小时', h => h.actions['plan-pref']({ dataset: { k: 'hours', v: '4.5' } })], ['能玩一整天', h => h.actions['plan-pref']({ dataset: { k: 'hours', v: '8' } })]],
+      apply: h => { close(h); h.goTour('route'); } },
+    { t: '08:15', place: '迎宾池', bg: '../assets/welcome-ponds.jpg', sky: 'rgba(200,230,220,.06)',
+      title: '进沟了，下一站在哪，地图上看得见', lede: '腾讯地图上标着 14 个景点、游线和 51 处设施。普通地图看方位，卫星图看真实的彩池，示意图看站与站的顺序。',
+      acts: [['切到卫星图', h => h.actions['map-mode']({ dataset: { mode: 'satellite' } })], ['看示意图', h => h.actions['map-mode']({ dataset: { mode: 'schematic' } })], ['找最近的厕所', h => { h.goTour('fac'); h.actions['fac-filter']({ dataset: { id: 'toilet' } }); }]],
+      bed: ['waterfall', .14], apply: h => { close(h); h.goTour('station'); h.selectStation('welcome-pond'); } },
+    { t: '08:25', place: '迎宾池', tag: '到站打卡', bg: '../assets/welcome-ponds.jpg', sky: 'rgba(200,230,220,.06)', ck: 'welcome-pond', dur: 13000,
+      title: '到站打卡：按一下，这一站就是你的了', lede: '走到景点，点「到站打卡」。印章收进护照，和这一站有关的游戏、贴纸、生灵线索跟着打开。',
+      bed: ['waterfall', .14] },
+    { t: '08:30', place: '沿途 14 站', tag: '到站打卡', bg: '../assets/photos/wash-body-viewpoint.jpg', sky: 'rgba(20,40,50,.2)', umap: true, dur: 16000,
+      title: '每一站打卡，各解锁什么', lede: '点下面任意一站看看。金圈是六枚主章所在的站，涂满的是已经打过卡的。越往上走，护照越满。',
+      bed: ['waterfall', .1] },
+    { t: '08:35', place: '迎宾池', tag: '伴游解说', bg: '../assets/welcome-ponds.jpg', sky: 'rgba(20,40,40,.18)', narr: 'welcome-pond', dur: 21000,
+      title: '每一站，都有人讲给你听', lede: '站在池边打开本站攻略，解说按游客最想知道的顺序排好。听完还有疑问，直接问导游。',
+      acts: [['问导游：这里看什么', h => askLocal(h, '这里看什么')]],
+      bed: ['waterfall', .12], apply: h => { close(h); h.goTour('station'); h.selectStation('welcome-pond'); toMid(h, '#panel-body .guide-block'); } },
+    { t: '08:50', place: '声纹栈道', tag: '碰一碰', bg: '../assets/sound/real/trail-1.webp', sky: 'rgba(160,210,170,.06)', dur: 14000,
+      title: '手机碰一下展牌，鸟就开口了', lede: '栈道展牌里藏着 NFC 芯片，碰一下直接打开这只鸟的那一页，先播一段到达动画。先听听这条山谷里的鸟。',
+      sounds: [BIRD('laughingthrush', '../assets/sound/bird-s1.webp', '橙翅噪鹛', '栈道的主角，四川阿坝录'), BIRD('redstart', '../assets/sound/bird-s4.webp', '红尾水鸲', '溪边石头上，四川巴朗山录'), BIRD('goldcrest', '../assets/sound/bird-s3.webp', '戴菊', '冷杉梢头的细声')],
+      acts: [['看点云版动画', h => { close(h); h.soundArrive('s2', 'nfc', 'points'); }], ['林中全景找鸟', h => { close(h); h.panoView.open(); }]],
+      fact: '上午 8 点到 10 点，林子里的鸟种最多', cue: 'laughingthrush', bed: ['waterfall', .05], apply: h => { close(h); h.soundArrive('s1', 'nfc'); } },
+    { t: '09:10', place: '迎宾池 · 林下灌丛', tag: '生灵徽章', bg: '../assets/sound/real/trail-2.webp', sky: 'rgba(160,210,170,.06)', sp: 'golden-pheasant',
+      title: '找到线索，点亮红腹锦鸡', lede: '刚才打卡，红腹锦鸡的徽章显出了剪影。线索是「林下灌丛」：在栈道边找到这样一片灌丛，徽章就亮了。拖一拖，能转着看金属的厚度和反光。',
+      acts: [['看大熊猫（还没点亮）', h => { close(h); h.actions.species({ dataset: { id: 'giant-panda' } }); }]],
+      bed: ['waterfall', .05] },
+    { t: '09:40', place: '飞瀑流辉', tag: '到站打卡', bg: '../assets/photos/flying-waterfall.jpg', sky: 'rgba(190,230,240,.06)', ck: 'flying-waterfall', dur: 13000,
+      title: '瀑布声里，盖下第二枚印章', lede: '第二枚主章到手，第一枚主题徽章跟着亮了。彩池生长游戏又开了一章。',
+      bed: ['waterfall', .75] },
+    { t: '10:00', place: '飞瀑流辉', tag: '声景手册', bg: '../assets/photos/flying-waterfall.jpg', sky: 'rgba(20,40,60,.25)', rec: true,
+      title: '把这 10 秒的水声带回家', lede: '沿途 9 个声音采集点，到了就录 10 秒。水声一边响，一边画成一张声纹圆盘，录完就是一张能存进相册的纪念图。',
+      bed: ['waterfall', .35], apply: h => { close(h); h.openBankRec('w-fall'); }, hold: 'rec' },
+    { t: '10:50', place: '金沙铺地', tag: '到站打卡', bg: '../assets/photos/jinsha-pudi.jpg', sky: 'rgba(255,230,170,.06)', ck: 'jinsha-pudi', dur: 13000,
+      title: '第三枚印章，「山水同行」', lede: '约 1300 米长的金色钙华滩。三枚主章凑齐，「山水同行」到手；四本发现手记都有这一站的一页。',
+      bed: ['waterfall', .2] },
+    { t: '11:05', place: '金沙铺地', bg: '../assets/photos/jinsha-pudi.jpg', sky: 'rgba(255,240,200,.05)',
+      title: '歇口气，看一滴水长成彩池', lede: '彩池生长游戏分四章：换叶子开水路，把 CO₂ 交给水滴，转岩块接通裂隙，把水引进彩池。第 1 章随时能玩，后三章要到对应的站打卡才开。',
+      acts: [['第 1 章 · 穿过山林', h => h.openWater('flow')], ['第 2 章（还锁着）', h => h.openWater('dissolution')]],
+      bed: ['waterfall', .18], apply: h => { close(h); h.openWater('emergence'); } },
+    { t: '11:35', place: '盆景池', tag: '发现手记', bg: '../assets/photos/bonsai-pond.jpg', sky: 'rgba(200,230,200,.06)',
+      title: '带着一个问题往上走', lede: '四本发现手记：水怎样塑造黄龙沟，植物只是背景吗，今天如此还是长久在变，这一眼的颜色从哪来。到哪站翻哪页，先看清现象，再分清哪些要靠资料解释。',
+      sounds: [BIRD('redstart', '../assets/sound/bird-s4.webp', '红尾水鸲', '溪边那一声')], cue: 'redstart',
+      acts: [['翻开水文地质', h => { close(h); h.openDiscover('hydro'); }], ['翻开退化保育', h => { close(h); h.openDiscover('care'); }]],
+      bed: ['waterfall', .1], apply: h => { close(h); h.openDiscover('color'); } },
+    { t: '12:05', place: '争艳彩池', tag: '到站打卡', bg: '../assets/photos/zhengyan-chi.jpg', sky: 'rgba(255,240,200,.05)', ck: 'zhengyan-chi', dur: 13000,
+      title: '最后一章游戏，在这里打开', lede: '658 个彩池挤在一处。第四枚主章，第 4 章「长成彩池」解锁；林线那边，还有一枚羚牛徽章等着点亮。',
+      bed: ['waterfall', .18] },
+    { t: '12:20', place: '争艳彩池', tag: '彩池实验室', bg: '../assets/photos/zhengyan-chi.jpg', sky: 'rgba(255,240,200,.05)',
+      title: '亲手「种」一片彩池', lede: '四个相连的小池交给你：调来水、改钙含量、遮阳光，看池水怎样漫过池沿，池沿怎样一点点长高。找到三种现象，收下「池群观察者」贴纸。',
+      acts: [['试试来水减少', h => h.openLab('low')], ['往前推演一段', h => { const b = win().document.querySelector('[data-act="lab-step"]'); if (b) b.click(); }]],
+      bed: ['waterfall', .15], apply: h => { close(h); h.openLab(); } },
+    { t: '12:50', place: '黄龙中寺', tag: '伴游解说', bg: '../assets/photos/huanglong-middle-temple.jpg', sky: 'rgba(255,230,180,.06)', guide: true, dur: 16000,
+      title: '走累了，问问随身导游', lede: '四位导游各有所长。导游知道你走到了哪、打了几站卡、路线怎么排，回答下面直接给按钮：在地图上看、帮我少走几站。',
+      apply: h => { close(h); h.goTour('station'); h.selectStation('huanglong-middle-temple'); setTimeout(() => { if (SCENES[cur].guide) askLocal(h, '走不动了，少走一点'); }, 700); } },
+    { t: '13:20', place: '接仙桥', bg: '../assets/photos/immortal-bridge.jpg', sky: 'rgba(200,220,240,.06)',
+      title: '海拔过了 3400 米，头有点晕', lede: '服务页把高原反应放在最前面：常见症状、怎么应对，一键找到最近的医疗点。问导游「有点头晕」，它也会先让你停下休息，再告诉你医疗点在哪。',
+      acts: [['问导游：有点头晕', h => askLocal(h, '有点头晕')], ['只看医疗点', h => { close(h); h.goTour('fac'); h.actions['fac-filter']({ dataset: { id: 'medical' } }); }]],
+      apply: h => { close(h); h.setPage('services'); } },
+    { t: '14:10', place: '五彩池', tag: '到站打卡', bg: '../assets/five-colored-pond.jpg', sky: 'rgba(240,200,140,.08)', ck: 'five-color-pond', dur: 13000,
+      title: '最高处，3576 米', lede: '693 个彩池，这一天的终点。抬头看天、低头看草甸，还有两枚生灵徽章的线索在这里。',
+      cue: 'goldcrest', bed: ['waterfall', .1] },
+    { t: '15:00', place: '五彩池观景台', tag: '山水护照', bg: '../assets/five-colored-pond.jpg', sky: 'rgba(240,180,120,.1)', pass: true,
+      title: '翻开护照，看看今天收了什么', lede: '印章、主题徽章、生灵徽章、声纹唱片都收在「互动」页。每一枚都能拿在手里转着看。',
+      acts: [['转一转迎宾池印章', h => { close(h); h.actions['stamp-view']({ dataset: { id: 'welcome-pond' } }); }], ['看红腹锦鸡徽章', h => { close(h); h.actions.species({ dataset: { id: 'golden-pheasant' } }); }]],
+      bed: ['waterfall', .06], apply: h => { close(h); h.setPage('play'); toTop(h, '#h-stamps', 10); } },
+    { t: '15:50', place: '下山路上', bg: '../assets/photos/huanglong-ancient-temple.jpg', sky: 'rgba(240,160,110,.1)',
+      title: '把黄龙带回家', lede: '文创商店里的东西和沿途收集的呼应：兰花、生灵徽章、明信片。明信片能像徽章一样拖着转，翻过来就是背面。',
+      acts: [['看兰花票根', h => { close(h); h.openProduct('shop-orchid-tickets'); }]],
+      apply: h => { close(h); h.setPage('home'); h.openProduct('shop-postcard-park'); } },
+    { t: '16:30', place: '下山', bg: '../assets/hero.webp', sky: 'rgba(240,140,90,.16)', end: true,
+      title: '带下山的：一路印章，一段水声，一张纪念图', lede: '黄龙伴游是一个网页，扫码就能用，不用下载 App。',
+      bed: ['waterfall', .08], apply: h => { close(h); h.setPage('play'); toTop(h, '#h-stamps', 10); } },
+  ];
+
+  /* ---------- 到站打卡解锁了什么：从网站数据里算，打卡前后对比 ---------- */
+  const ICO = {
+    drop: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    badge: '<circle cx="12" cy="9" r="5"/><path d="m9 13-2 8 5-3 5 3-2-8"/>',
+    flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/><path d="M7.5 15h9"/>',
+    mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+    bird: '<path d="M4 15c3 0 5-2 6-5s3-5 6-5c2 0 3 1 4 2l-2 1c0 6-4 10-10 10-2 0-3-1-4-3z"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+    chat: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  };
+  const CH = { flow: '穿过山林', dissolution: '走进岩层', emergence: '遇见天空', deposition: '长成彩池' };
+  const ico = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICO[k]}</svg>`;
+  const asset = p => /^(\.\.\/|https?:)/.test(p) ? p : '../' + p;
+  function unlocksOf(h, id, before) {
+    const D = h.data, st = h.idx.station[id], items = [], J = win().HuanglongJournal;
+    const main = D.badges.main.includes(id), b3 = D.badges3d[id];
+    items.push({ img: b3 ? b3.flat : st.stamp, t: `${st.name}印章`, s: (main ? '六枚主章之一' : '盖进山水护照') + (before ? ` · 护照 ${h.S.visited.length} / 14` : '') });
+    const chs = before ? h.newChapters(before) : h.chaptersFor(id);
+    chs.forEach(c => items.push({ ico: 'drop', t: `彩池生长游戏 · 第 ${J.CHAPTERS.indexOf(c) + 1} 章「${CH[c.id] || c.label}」`, s: c.title }));
+    if (before) {
+      const b0 = h.badgeStatus(before), b1 = h.badgeStatus(), got = b1.filter((x, i) => x.got && !b0[i].got);
+      got.forEach(x => items.push({ img: (D.badges3d[x.id] || {}).flat || x.img, t: `主题徽章「${x.reward}」`, s: x.description }));
+      const next = b1.find(x => !x.got && D.badges.themes.some(t => t.id === x.id));
+      if (!got.length && main && next) items.push({ ico: 'badge', t: `离「${next.reward}」还差一点`, s: next.progress });
+    } else if (main) items.push({ ico: 'badge', t: '主题徽章算这一枚', s: '两枚主章「山水初见」，三枚「山水同行」' });
+    if (h.isLabStation(id) && (!before || !before.some(h.isLabStation))) items.push({ ico: 'flask', t: '彩池实验室贴纸「池群观察者」', s: '可以开始收集：找到三种现象就收下' });
+    h.speciesAt(id).forEach(sp => items.push({ img: sp.img, sil: true, t: `生灵剪影 · ${sp.name}`, s: `观察线索：${sp.clue.label}` }));
+    const T = D.birds.trail;
+    if (id === T.from || id === T.to) items.push({ here: 1, ico: 'bird', t: '鸟类声纹栈道就在旁边', s: '五只鸟，手机碰展牌就开口' });
+    const snd = D.sounds.targets.filter(x => x.station === id);
+    if (snd.length) items.push({ here: 1, ico: 'mic', t: `声景采集点 ${snd.length} 处`, s: snd.map(x => x.title).join('、') });
+    const fx = D.discover.books.filter(b => b.pages.some(p => p.station === id));
+    if (fx.length) items.push({ here: 1, ico: 'book', t: `发现手记 ${fx.length} 本有这一页`, s: '到哪站翻哪页，在现场盖「看过」' });
+    items.push({ here: 1, ico: 'chat', t: '导游知道你到了这里', s: '问答会结合这一站、打卡进度和路线' });
+    return items;
+  }
+  const li = (x, i) => `<li style="--d:${(i * .09).toFixed(2)}s"><span class="ul-i${x.sil ? ' sil' : ''}${x.img ? ' pic' : ''}">${x.img ? `<img src="${asset(x.img)}" alt="">` : ico(x.ico)}</span><span><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span></li>`;
+  const unlockHTML = items => {
+    const a = items.filter(x => !x.here), b = items.filter(x => x.here);
+    return `<div class="ul-h">打卡解锁</div><ul class="ul">${a.map(li).join('')}</ul>${b.length ? `<div class="ul-h">这一站还能</div><ul class="ul here">${b.map((x, i) => li(x, i + a.length)).join('')}</ul>` : ''}`;
+  };
+  const done = {};
+  function checkIn(h, id) {
+    close(h); h.goTour('station'); h.selectStation(id);
+    if (!done[id]) {
+      const before = h.S.visited.slice(), had = before.includes(id);
+      if (!had) h.actions.visit({ dataset: { id } });
+      done[id] = unlocksOf(h, id, had ? null : before);
+    }
+    toMid(h, '#panel-body .station-actions');
+    return done[id];
+  }
+  function showUnlock(s, items) {
+    const box = s.el.querySelector('.unlock'); if (!box) return;
+    box.innerHTML = unlockHTML(items); box.classList.remove('go'); void box.offsetWidth; box.classList.add('go');
+  }
+
+  /* ---------- 14 站解锁地图 ---------- */
+  let mapSel = 'welcome-pond';
+  function drawMap(sel) {
+    const h = H(), box = $('#umap'); if (!h || !box) return;
+    if (sel) mapSel = sel;
+    const D = h.data;
+    box.querySelector('.um-row').innerHTML = D.stations.map((st, i) => {
+      const n = unlocksOf(h, st.id, null).filter(x => !x.here).length;
+      return `<button type="button" class="um-dot${h.S.visited.includes(st.id) ? ' got' : ''}${D.badges.main.includes(st.id) ? ' main' : ''}${st.id === mapSel ? ' sel' : ''}" data-st="${st.id}" aria-label="${esc(st.name)}，${n} 项">
+        <i>${i + 1}</i><span>${esc(st.name)}</span></button>`;
+    }).join('');
+    const st = h.idx.station[mapSel];
+    box.querySelector('.um-det').innerHTML = `<div class="um-name"><b>${esc(st.name)}</b><small>${esc(st.area)} · ${esc(st.tagline)}</small></div>${unlockHTML(unlocksOf(h, mapSel, null))}`;
+    box.querySelectorAll('.um-dot').forEach(b => b.onclick = () => { stopAuto(); drawMap(b.dataset.st); });
+  }
+
+  /* ---------- 伴游解说：本站攻略里的几段，打字机一样出来 ---------- */
+  let narrT = 0, narrCycle = 0, narrUser = false;
+  function narrTabs(h, id) {
+    const s = h.idx.station[id];
+    return [['看什么', s.viewing], ['怎么取舍', s.tradeoff], ['怎么拍', s.photoTip], ['留意', [s.tip, s.expectation].filter(Boolean).join(' ')], ['背后的故事', (s.story || [])[0]]].filter(x => x[1]);
+  }
+  function narrate(sc, k) {
+    const h = H(), box = sc.el.querySelector('.narr'); if (!h || !box) return;
+    const tabs = narrTabs(h, sc.narr); k = (k + tabs.length) % tabs.length; box.dataset.k = k;
+    if (!box.querySelector('.nr-tabs').children.length) {
+      box.querySelector('.nr-tabs').innerHTML = tabs.map(([l], i) => `<button type="button" data-k="${i}">${l}</button>`).join('');
+      box.querySelectorAll('.nr-tabs button').forEach(b => b.onclick = () => { narrUser = true; stopAuto(); narrate(sc, +b.dataset.k); });
+      box.querySelector('.nr-hl').innerHTML = (h.idx.station[sc.narr].highlights || []).map(x => `<li>${esc(x)}</li>`).join('');
+    }
+    box.querySelectorAll('.nr-tabs button').forEach((b, i) => b.setAttribute('aria-selected', String(i === k)));
+    const txt = tabs[k][1], p = box.querySelector('.nr-txt');
+    clearInterval(narrT);
+    if (reduced()) { p.textContent = txt; return; }
+    let n = 0; p.textContent = '';
+    narrT = setInterval(() => { n += 2; p.textContent = txt.slice(0, n); if (n >= txt.length) clearInterval(narrT); }, 34);
+  }
+
+  /* ---------- 导游：四位角色和几个常见问题 ---------- */
+  const GQ = ['走不动了，少走一点', '这里看什么', '最近的厕所', '有点头晕'];
+  function drawGuide() {
+    const h = H(), box = $('#guideBox'); if (!h || !box || !h.data.guide) return;
+    const G = h.data.guide;
+    box.querySelector('.gd-row').innerHTML = G.order.map(k => { const p = G.personas[k]; return `<button type="button" class="gd-p${h.S.persona === k ? ' on' : ''}" data-p="${k}"><img src="${asset(p.avatar)}" alt=""><span><b>${esc(p.name)}</b><small>${esc(p.tag || '')}</small></span></button>`; }).join('');
+    box.querySelector('.gd-q').innerHTML = GQ.map(q => `<button type="button" class="act ghost" data-q="${q}">问：${q}</button>`).join('');
+    box.querySelectorAll('.gd-p').forEach(b => b.onclick = () => {
+      stopAuto(); const hh = H(); hh.S.persona = b.dataset.p; hh.store.save();
+      if (win().document.querySelector('#chat')) hh.actions['guide-persona']({ dataset: { id: b.dataset.p } }); else hh.openGuide();
+      drawGuide(); peekOnPhone();
+    });
+    box.querySelectorAll('.gd-q button').forEach(b => b.onclick = () => { stopAuto(); askLocal(H(), b.dataset.q); peekOnPhone(); });
+  }
+
+  /* ---------- 护照成绩单 ---------- */
+  function drawPass(sc) {
+    const h = H(), box = sc.el.querySelector('.pass'); if (!h || !box) return;
+    const D = h.data, themes = h.badgeStatus().filter(x => x.got && D.badges.themes.some(t => t.id === x.id));
+    const tiles = [
+      [h.S.visited.length, '/ 14', '景点印章'],
+      [themes.length, '/ 3', themes.length ? themes.map(x => x.reward).join('、') : '主题徽章'],
+      [h.S.seen.length, '/ ' + D.badges.species.length, '生灵徽章'],
+      [Object.keys(h.S.sound.bank || {}).length, '/ ' + D.sounds.targets.length, '声纹唱片'],
+      [h.waterDone(), '/ 4', '游戏章节通关'],
+    ];
+    box.innerHTML = tiles.map(([n, of, l]) => `<div><b>${n}<small>${of}</small></b><span>${esc(l)}</span></div>`).join('');
+  }
+
+  /* ---------- 画出每一幕 ---------- */
+  const reel = $('#reel'), bgs = $('#bgs'), day = $('#day');
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const T0 = mins('06:30'), T1 = mins('17:00'), xOf = t => (mins(t) - T0) / (T1 - T0) * 100;
+  SCENES.forEach((s, i) => {
+    const bg = document.createElement('div'); bg.className = 'bg'; bg.style.backgroundImage = `url("${s.bg}")`; bgs.appendChild(bg); s.bgEl = bg;
+    const dot = document.createElement('button'); dot.type = 'button'; dot.className = 'day-dot'; dot.style.left = xOf(s.t) + '%'; dot.dataset.t = `${s.t} ${s.place}`; dot.setAttribute('aria-label', `${s.t} ${s.place}`);
+    dot.onclick = () => goTo(i); day.appendChild(dot); s.dot = dot;
+    const sec = document.createElement('section'); sec.className = 'scene' + (s.end ? ' end' : '') + (s.ck ? ' ck' : '') + (s.umap ? ' um' : ''); sec.dataset.i = i;
+    sec.innerHTML = `<div class="cap">
+      ${s.tag ? `<div><span class="tag">${esc(s.tag)}</span></div>` : ''}
+      <div class="when"><b>${s.t}</b><span>${esc(s.place)}</span></div>
+      <h2>${esc(s.title)}</h2>
+      <p class="lede">${esc(s.lede)}</p>
+      ${s.fact ? `<div><span class="fact">${esc(s.fact)}</span></div>` : ''}
+      ${s.sounds ? `<div class="sounds">${s.sounds.map(b => `<button class="snd" type="button" data-snd="${b.snd}" aria-label="播放${esc(b.name)}的叫声">
+          <span class="face"><img src="${b.img}" alt=""><span class="wave"></span><svg class="ring" viewBox="0 0 72 72"><circle cx="36" cy="36" r="34"/></svg></span>
+          <span><b>${esc(b.name)}</b><small>${esc(b.note)}</small><span class="hint">点一下听</span></span></button>`).join('')}</div>` : ''}
+      ${s.ck ? '<div class="unlock" aria-live="polite"></div>' : ''}
+      ${s.umap ? '<div class="umap" id="umap"><div class="um-row"></div><div class="um-det"></div></div>' : ''}
+      ${s.narr ? '<div class="narr"><div class="nr-tabs" role="tablist" aria-label="伴游解说"></div><p class="nr-txt" aria-live="polite"></p><ul class="nr-hl"></ul></div>' : ''}
+      ${s.guide ? '<div class="guide-box" id="guideBox"><div class="gd-row"></div><div class="gd-q acts"></div></div>' : ''}
+      ${s.pass ? '<div class="pass"></div>' : ''}
+      ${s.acts ? `<div class="acts">${s.acts.map(([l], j) => `<button class="act${j ? ' ghost' : ''}" type="button" data-a="${j}">${esc(l)}</button>`).join('')}</div>` : ''}
+      ${s.rec ? `<div class="rec" id="rec"><div class="rec-disc"><canvas id="recCv" width="420" height="420" aria-label="正在画的声纹圆盘"></canvas><i class="rec-hand" id="recHand"></i></div>
+        <div class="rec-side"><button class="rec-btn" type="button" id="recBtn"><i></i><span id="recTxt">按下，录 10 秒</span></button><div class="rec-msg" id="recMsg">圆心是低音，外圈是高音</div></div></div>` : ''}
+      ${s.end ? `<div class="end-row"><div class="qr"><canvas id="qr" width="264" height="264" aria-label="黄龙伴游网址二维码"></canvas></div>
+        <div class="acts" style="margin:0"><a class="act" href="../" style="display:inline-flex;align-items:center;text-decoration:none">打开黄龙伴游</a><button class="act ghost" type="button" id="again">再看一遍</button><a class="act ghost" href="../present/" style="display:inline-flex;align-items:center;text-decoration:none">逐项看功能</a></div></div>
+        <details class="credits"><summary>素材来源</summary><ul id="credits"></ul></details>` : ''}
+    </div>`;
+    reel.appendChild(sec); s.el = sec;
+    sec.querySelectorAll('.act[data-a]').forEach(b => b.onclick = () => { stopAuto(); const h = H(); if (h) s.acts[b.dataset.a][1](h, b); peekOnPhone(); });
+    sec.querySelectorAll('.snd').forEach(b => b.onclick = async () => { stopAuto(); if (A.shot && A.shot.el === b) { stopShot(); return; } if (!A.on) await audioStart(true); play(b.dataset.snd, b); });
+  });
+
+  /* ---------- 换幕 ---------- */
+  let cur = -1, applyTimer = 0;
+  function setScene(i) {
+    if (i === cur) return;
+    cur = i; const s = SCENES[i];
+    SCENES.forEach((x, j) => { x.el.classList.toggle('on', j === i); x.bgEl.classList.toggle('on', j === i); x.dot.classList.toggle('now', j === i); x.dot.classList.toggle('past', j <= i); });
+    $('#sun').style.left = xOf(s.t) + '%';
+    $('#tint').style.setProperty('--sky', `linear-gradient(0deg, ${s.sky}, ${s.sky})`);
+    $('#hint').style.opacity = i ? 0 : 1;
+    if (!s.rec) hideCard();
+    if (s.rec && !rec.going && !rec.done) blankDisc();
+    stopShot();
+    bedNow = s.bed || [null, 0]; bed(bedNow[0], bedNow[1]);
+    if (s.cue && A.on) setTimeout(() => { if (cur === i && !A.shot) play(s.cue, s.el.querySelector(`.snd[data-snd="${s.cue}"]`)); }, 900);
+    clearTimeout(applyTimer);
+    applyTimer = setTimeout(() => runScene(i), 380);
+  }
+  let umCycle = 0;
+  function runScene(i) {
+    const h = H(), s = SCENES[i]; if (!h || cur !== i) return;
+    try {
+      if (s.ck) showUnlock(s, checkIn(h, s.ck));
+      if (s.sp) spotSpecies(h, s.sp, i);
+      if (s.apply) s.apply(h);
+      if (s.umap) {
+        drawMap(); clearInterval(umCycle);
+        umCycle = setInterval(() => { if (cur !== i) { clearInterval(umCycle); return; } if (!auto) return; const M = h.data.badges.main; drawMap(M[(M.indexOf(mapSel) + 1) % M.length]); }, 2600);
+      }
+      if (s.narr) {
+        narrUser = false; narrate(s, 0); clearInterval(narrCycle);
+        narrCycle = setInterval(() => { if (cur !== i) { clearInterval(narrCycle); return; } if (!narrUser) narrate(s, +s.el.querySelector('.narr').dataset.k + 1); }, 5600);
+      }
+      if (s.guide) drawGuide();
+      if (s.pass) drawPass(s);
+    } catch (e) { console.warn(e); }
+  }
+  /* 生灵徽章：先确认到过那一站（显出剪影），过两秒「找到线索」点亮 */
+  function spotSpecies(h, id, i) {
+    const sp = h.data.badges.species.find(x => x.id === id);
+    if (!sp.stations.some(x => h.S.visited.includes(x))) checkIn(h, sp.stations[0]);
+    close(h); h.actions.species({ dataset: { id } });
+    if (!h.S.seen.includes(id)) setTimeout(() => { if (cur === i) h.actions['species-seen']({ dataset: { id }, closest: () => true }); }, 2600);
+  }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .55) setScene(+e.target.dataset.i); }), { root: reel, threshold: [.56] });
+  SCENES.forEach(s => io.observe(s.el));
+  function goTo(i) { i = Math.max(0, Math.min(SCENES.length - 1, i)); SCENES[i].el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); }
+  addEventListener('keydown', e => {
+    if (!$('#gate').classList.contains('off') || e.target.closest('input, textarea')) return;
+    if (['ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); stopAuto(); goTo(cur + 1); }
+    if (['ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); stopAuto(); goTo(cur - 1); }
+  });
+
+  /* ---------- 自动放映：每幕停一会儿，录音那幕自己按下录音，等纪念图出来 ---------- */
+  let auto = 0;
+  function startAuto() {
+    auto = 1; $('#playBtn').classList.add('on'); $('#playBtn').setAttribute('aria-pressed', 'true'); $('#playTxt').textContent = '暂停放映'; $('#playIco').setAttribute('d', 'M8 5.5v13M16 5.5v13');
+    if (cur >= SCENES.length - 1) goTo(0);
+    tickAuto();
+  }
+  function stopAuto() {
+    if (!auto) return; auto = 0; clearTimeout(tickAuto.t);
+    $('#playBtn').classList.remove('on'); $('#playBtn').setAttribute('aria-pressed', 'false'); $('#playTxt').textContent = '自动放映'; $('#playIco').setAttribute('d', 'M8 5.5v13l11-6.5z');
+  }
+  function tickAuto() {
+    clearTimeout(tickAuto.t);
+    if (!auto) return;
+    const s = SCENES[cur] || SCENES[0];
+    if (s.hold === 'rec' && !rec.done) { tickAuto.t = setTimeout(() => { if (auto) record().then(() => { tickAuto.t = setTimeout(next, 4500); }); }, 2200); return; }
+    tickAuto.t = setTimeout(next, s.end ? 1e9 : s.dur || (s.sounds ? 13000 : 9000));
+  }
+  function next() { if (!auto) return; if (cur >= SCENES.length - 1) { stopAuto(); return; } goTo(cur + 1); tickAuto.t = setTimeout(tickAuto, 1400); }
+  $('#playBtn').onclick = async () => { if (auto) { stopAuto(); return; } if (!A.ctx) await audioStart(A.on); startAuto(); };
+  ['wheel', 'touchstart'].forEach(ev => reel.addEventListener(ev, () => stopAuto(), { passive: true }));
+
+  /* ---------- 录音：播放瀑布录音，用网站自己的声纹圆盘边听边画 ---------- */
+  const rec = { going: false, done: false };
+  async function record() {
+    const h = H(); if (!h || rec.going) return;
+    if (!A.ctx) await audioStart(A.on);
+    if (!A.buf.waterfall) { $('#recMsg').textContent = '水声没加载出来，刷新再试'; return; }
+    rec.going = true; hideCard();
+    const SD = h.soundDisc, at = new Date().toISOString(), two = n => String(n).padStart(2, '0'), d = new Date(at);
+    const opts = { kind: 'water', seed: 'w-fall' + at, text: `飞瀑流辉 · ${d.getMonth() + 1}.${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())} · 水声` };
+    const cv = $('#recCv'), live = SD.live(cv, { ...opts, size: 420 });
+    const box = $('#rec'); box.classList.add('going'); $('#recHand').style.setProperty('--a0', live.a0 + 'rad');
+    $('#recMsg').textContent = '在录了。别说话，听。';
+    duck(0); stopShot();
+    const src = A.ctx.createBufferSource(), an = A.ctx.createAnalyser(), g = A.ctx.createGain();
+    src.buffer = A.buf.waterfall; an.fftSize = 2048; an.smoothingTimeConstant = .2; g.gain.value = .9;
+    src.connect(an); an.connect(g); g.connect(A.master); src.start();
+    const SEC = 10, freq = new Float32Array(an.frequencyBinCount), bw = A.ctx.sampleRate / an.fftSize, bin = hz => Math.min(freq.length - 1, Math.round(hz / bw));
+    const frames = [], acc = new Array(SD.F).fill(0), t0 = A.ctx.currentTime; let n = 0;
+    const flush = to => { const b = acc.slice(); while (n < to) { frames[n] = b; live.push(n, b); n++; } acc.fill(0); };
+    await new Promise(done => {
+      const tick = () => {
+        const el = A.ctx.currentTime - t0;
+        an.getFloatFrequencyData(freq);
+        for (let f = 0; f < SD.F; f++) {
+          const i0 = bin(SD.edge(f)), i1 = Math.max(i0, bin(SD.edge(f + 1)) - 1); let m = -120;
+          for (let i = i0; i <= i1; i++) m = Math.max(m, isFinite(freq[i]) ? freq[i] : -120);
+          acc[f] = Math.max(acc[f], Math.max(0, Math.min(1, (m + 100) / 70)));
+        }
+        const idxT = Math.min(SD.T - 1, Math.floor(el / SEC * SD.T)); if (n < idxT) flush(idxT);
+        $('#recHand').style.setProperty('--p', Math.min(1, el / SEC));
+        $('#recTxt').textContent = `${Math.max(1, Math.ceil(SEC - el))} 秒`;
+        if (el >= SEC) { flush(SD.T); done(); return; }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    const tt = A.ctx.currentTime; g.gain.setValueAtTime(g.gain.value, tt); g.gain.linearRampToValueAtTime(0, tt + .8); setTimeout(() => { try { src.stop(); } catch (e) { /* 已停 */ } }, 900);
+    duck(1); box.classList.remove('going'); $('#recTxt').textContent = '再录一次';
+    /* 刚开始的一两帧分析器还没取到声音，是空的，用相邻一帧补上，免得圆盘上留一道黑缝 */
+    const empty = b => !b || b.every(v => v === 0);
+    for (let i = 0; i < frames.length; i++) if (empty(frames[i])) { const j = frames.findIndex((b, k) => k > i && !empty(b)); frames[i] = (j >= 0 ? frames[j] : frames[i - 1] || acc).slice(); }
+    const spec = SD.encode(frames); SD.draw(cv, spec, { ...opts, size: 420 });
+    /* 存进演示存档，手机里的声景手册马上就有这张标本，再打开它的纪念图 */
+    h.S.sound.bank['w-fall'] = { at, kind: 'water', guess: 'water', spec }; h.store.save();
+    try {
+      const bd = h.data.badges3d && h.data.badges3d['flying-waterfall'];
+      const card = await h.keepsake.render({ title: '瀑布的轰鸣', place: '飞瀑流辉', at, kind: { id: 'water', label: '水声', color: '#3aa7ad' }, spec, seed: opts.seed, ring: opts.text, badge: bd ? bd.flat : '', no: 1, total: 9 });
+      $('#card img').src = card.toDataURL('image/jpeg', .9); $('#card').classList.add('show');
+    } catch (e) { console.warn(e); }
+    $('#recMsg').textContent = '录好了。这张圆盘只属于刚才这 10 秒。';
+    close(h); h.S.sound.book = 'collect'; h.openBook('collect');
+    setTimeout(() => { try { h.actions['bank-card']({ dataset: { id: 'w-fall' } }); } catch (e) { /* 手机里的版本没有纪念图 */ } }, 900);
+    rec.going = false; rec.done = true;
+  }
+  const hideCard = () => $('#card').classList.remove('show');
+  /* 还没录时先画一张空唱片 */
+  function blankDisc() { const h = H(); if (h && h.soundDisc) h.soundDisc.live($('#recCv'), { kind: 'water', seed: 'w-fall-blank', text: '飞瀑流辉 · 等你按下录音', size: 420 }); else setTimeout(blankDisc, 300); }
+  $('#cardX').onclick = hideCard;
+  document.addEventListener('click', e => { if (e.target.closest('#recBtn')) { stopAuto(); record(); } });
+
+  /* ---------- 片尾：网址二维码（和纪念图同一套圆点样式）、素材来源 ---------- */
+  function drawQR() {
+    const h = H(), cv = $('#qr'); if (!h || !cv || !h.data.qr) return;
+    const R = h.data.qr.rows, N = R.length, g = cv.getContext('2d'), u = cv.width / N, dark = '#1f2a24';
+    const fin = (i, j) => (i < 7 && j < 7) || (i < 7 && j >= N - 7) || (i >= N - 7 && j < 7), c0 = Math.floor(N / 2) - 4, hole = (i, j) => i >= c0 && i <= c0 + 8 && j >= c0 && j <= c0 + 8;
+    const rr = (x, y, w, hh, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, hh, r); else g.rect(x, y, w, hh); };
+    g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = dark;
+    for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (R[i][j] === '1' && !fin(i, j) && !hole(i, j)) { g.beginPath(); g.arc((j + .5) * u, (i + .5) * u, u * .44, 0, 7); g.fill(); }
+    for (const [i, j] of [[0, 0], [0, N - 7], [N - 7, 0]]) { g.strokeStyle = dark; g.lineWidth = u; rr(j * u + u / 2, i * u + u / 2, 6 * u, 6 * u, 2 * u); g.stroke(); rr(j * u + 2 * u, i * u + 2 * u, 3 * u, 3 * u, u); g.fill(); }
+    const c = cv.width / 2; g.fillStyle = dark; g.beginPath(); g.arc(c, c, 3.5 * u, 0, 7); g.fill();
+    g.strokeStyle = '#3aa7ad'; g.lineWidth = u * .5; g.beginPath(); g.arc(c, c, 2.5 * u, 0, 7); g.stroke();
+    g.fillStyle = '#f4ecd8'; g.beginPath(); g.arc(c, c, 1.3 * u, 0, 7); g.fill();
+  }
+  function credits() {
+    const h = H(), ul = $('#credits'); if (!ul) return;
+    const items = CREDITS.map(([what, who, lic, url]) => `<li>${esc(what)}：${esc(who)}，<a href="${url}" target="_blank" rel="noopener">${esc(lic)}</a>。已裁剪、滤波、统一音量</li>`);
+    if (h) {
+      const seen = new Set();
+      for (const s of SCENES) {
+        const st = h.data.stations.find(x => x.photo && s.bg.endsWith(x.photo.src));
+        if (st && !seen.has(st.id)) { seen.add(st.id); items.push(`<li>${esc(st.name)}照片：${esc(st.photo.credit)}${st.photo.page ? `，<a href="${esc(st.photo.page)}" target="_blank" rel="noopener">原图</a>` : ''}</li>`); }
+      }
+      if (h.data.meta && h.data.meta.hero && h.data.meta.hero.credit) items.push(`<li>开场与片尾：${esc(h.data.meta.hero.credit)}</li>`);
+    }
+    items.push('<li>声纹栈道实景和鸟类插画：沿用网站「栈道手册」的素材，出处见手册</li>');
+    ul.innerHTML = items.join('');
+  }
+  $('#again') && ($('#again').onclick = () => { stopAuto(); goTo(0); });
+
+  /* ---------- 手机大小、窄屏时的手机画面 ---------- */
+  const fit = () => {
+    const narrow = innerWidth <= 900;
+    const s = narrow ? Math.min((innerHeight - 90) / 844, (innerWidth - 40) / 390) : Math.min(1, (innerHeight - 150) / 844, (innerWidth * .4) / 390);
+    document.documentElement.style.setProperty('--ph', s.toFixed(3));
+  };
+  addEventListener('resize', fit); fit();
+  let peekTimer = 0;
+  const peekOnPhone = () => { if (innerWidth > 900) return; document.body.classList.add('peek'); clearTimeout(peekTimer); };
+  $('#phoneFab').onclick = () => document.body.classList.add('peek');
+  $('#phoneX').onclick = () => document.body.classList.remove('peek');
+
+  /* ---------- 开场 ---------- */
+  const begin = async on => {
+    $('#gate').classList.add('off');
+    await audioStart(on);
+    const s = SCENES[cur]; if (s && s.bed) { bedNow = s.bed; bed(s.bed[0], s.bed[1]); }
+    reel.focus();
+  };
+  $('#goSound').onclick = () => begin(true);
+  $('#goMute').onclick = () => begin(false);
+  $('#sndBtn').onclick = async () => { if (!A.ctx) await audioStart(true); else setMaster(!A.on); if (A.on && cur >= 0) bed(bedNow[0], bedNow[1]); };
+  setMaster(false); $('#sndTxt').textContent = '声音';
+  reel.tabIndex = -1;
+  setScene(0);
+  app.addEventListener('load', () => { const wait = () => { const h = H(); if (!h) { setTimeout(wait, 120); return; } /* 每次打开都从一张白纸开始：清空这份演示存档（?demo=journey，和汇报页的演示存档分开） */
+    h.store.reset({}); h.renderAll(); Object.keys(done).forEach(k => delete done[k]); rec.done = false;
+    runScene(cur); drawQR(); credits(); }; wait(); });
+})();
+</script>
+</body>
+</html>

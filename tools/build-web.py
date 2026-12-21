@@ -10,7 +10,7 @@ from html import escape
 
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 OUT = os.path.join(ROOT, "dist", "web")
-COPY = ["index.html", "src", "assets", "vendor", "present"]  # 只公开这些；其余（文档、工具、本机口令）一律不上传
+COPY = ["index.html", "src", "assets", "vendor", "present", "journey"]  # 只公开这些；其余（文档、工具、本机口令）一律不上传
 MAX = 25 * 1024 * 1024  # Cloudflare 单个静态文件上限
 
 

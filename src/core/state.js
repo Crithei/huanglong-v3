@@ -5,8 +5,10 @@
   'use strict';
   const { idx } = HL;
 
-  /* 地址带 ?demo 时（汇报页 present/ 里嵌入的就是这种）用单独的演示存档，不碰游客自己的进度 */
-  const KEY = new URLSearchParams(location.search).has('demo') ? 'huanglong.v3.demo' : 'huanglong.v3.1';
+  /* 地址带 ?demo 时（汇报页 present/ 里嵌入的就是这种）用单独的演示存档，不碰游客自己的进度。
+     ?demo=名字 再分一份存档（宣传片 journey/ 用 ?demo=journey，每次打开从头开始，不影响汇报页的演示进度） */
+  const DEMO = new URLSearchParams(location.search).get('demo');
+  const KEY = DEMO === null ? 'huanglong.v3.1' : 'huanglong.v3.demo' + (DEMO ? '.' + DEMO.replace(/\W/g, '') : '');
   const PAGES = ['home', 'tour', 'play', 'services']; // 底栏四页：首页 / 游览 / 互动 / 服务
   const PANELS = ['station', 'fac', 'route'];
   const MAP_MODES = ['vector', 'satellite', 'schematic'];
