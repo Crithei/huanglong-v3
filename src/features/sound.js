@@ -237,11 +237,12 @@
   HL.soundRender = () => {
     const host = $('#sound-book');
     if (!host) return;
-    const which = S.sound.book === 'collect' ? 'collect' : 'guide';
-    document.querySelectorAll('.hb-switch button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === which)));
+    const which = S.sound.book;
+    document.querySelectorAll('.hb-switch:not(.fx-switch) button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === which)));
     const credit = $('#sound-credit');
-    if (credit) credit.textContent = which === 'guide' ? B.credit : '声景手册是本项目设计的互动；分类是按频谱特征粗略判断的，不是 AI 识别。研究数据引自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册。';
+    if (credit) credit.textContent = which === 'guide' ? B.credit : which === 'atlas' ? HL.data.atlas.credit : '声景手册是本项目设计的互动；分类是按频谱特征粗略判断的，不是 AI 识别。研究数据引自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册。';
     if (which === 'collect') { HL.bankRender(); return; }
+    if (which === 'atlas') { HL.atlasRender(); return; }
     book.render(host);
     const cnt = $('#play-sound-count');
     if (cnt) cnt.textContent = `已贴上 ${doneCount()} / ${STOPS.length} 只鸟`;
@@ -251,13 +252,15 @@
   /* 首页「随行互动」的手册卡片：切到互动页，翻开那一本 */
   HL.openBook = v => {
     HL.closeSheet();
-    S.sound.book = v === 'collect' ? 'collect' : 'guide'; save();
+    S.sound.book = ['collect', 'atlas'].includes(v) ? v : 'guide'; save();
     if (S.page !== 'play') HL.setPage('play');
     HL.soundRender();
     const sec = $('#h-sound');
     if (sec) requestAnimationFrame(() => sec.closest('section').scrollIntoView({ block: 'start', behavior: reduced() ? 'auto' : 'smooth' }));
   };
   HL.act('book-open', el => HL.openBook(el.dataset.v));
+  /* 从山鸟图鉴、周边芯片过来：翻开栈道手册，停在这只鸟「它的生活」那一页（不算贴进手册） */
+  HL.openGuideBird = id => { const i = pages().findIndex(p => p.cls.startsWith('hb-bird') && p.html.includes(`data-id="${id}"`)); if (i >= 0) { S.sound.page = i + 1; save(); } HL.openBook('guide'); };
   HL.act('hb-bird', el => book.goTo(birdPage(el.dataset.id)));
   /* 页内的小互动：只重画当前页，不翻页 */
   const redraw = () => book.redraw();
@@ -489,15 +492,15 @@
   window.addEventListener('pagehide', stopMic);
 
   /* ---------- 网址直达：…/?tag=s1（NFC 和二维码里写的就是它） ---------- */
-  /* 到达某个声音驿站：先播碰一碰动画（图鉴版：这只鸟的 19 世纪博物画先起墨稿再上色），再打开驿站页 */
+  /* 到达某个声音驿站：先播碰一碰动画（一滴水长成一池，池里浮出这只鸟的博物画），再打开驿站页 */
   HL.soundArrive = async (tag, via, fx) => {
     const s = byId(tag);
     if (!s) return;
     S.sound.book = 'guide';
     HL.setPage('play');
-    await HL.tapIntro({ via, book: '栈道手册', title: s.bird, place: s.place, color: '#2e5d4b', no: s.no, total: STOPS.length,
-      plate: `assets/sound/plate-${s.id}.webp`, latin: s.latin, en: s.en, colors: s.colors,  // 博物画抠图见 tools/plate-cutout.py
-      points: fx === 'points' ? s.id : null });  // 默认博物画图鉴版；网址带 fx=points 用点云版（另写一批芯片）
+    await HL.tapIntro({ via, book: '栈道手册', title: s.bird, place: s.place, no: s.no, total: STOPS.length, latin: s.latin,
+      art: `assets/sound/plate-${s.id}.webp`,      // 19 世纪博物画的抠图，见 tools/plate-cutout.py、tools/redstart-cutout.py
+      points: fx === 'points' ? s.id : null });    // 默认彩池版；网址带 fx=points 用点云版（另写一批芯片）
     HL.openSoundStop(tag, true);
   };
   HL.soundFromUrl = () => {

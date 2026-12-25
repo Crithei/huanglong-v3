@@ -19,6 +19,7 @@ PLATES = {
     's2': ('s2-plate-naumann.jpg', (.12, .18, .88, .79), 16, 30, False),
     's3': ('s3-plate-gould.jpg', (0, 0, 1, 1), 9, 24, False),
     's4': ('s4-plate-yarkand.jpg', (.03, .12, .97, .75), 9, 22, False),
+    # s5 白顶溪鸲改由 tools/redstart-cutout.py 抠，这里留着参数作参考，不再生成
     's5': ('s45-plate-watercolour.jpg', (.035, .05, .6, .585), 18, 34, True),
 }
 # 补救轮廓（原图比例的多边形）：画家用白颜料画的部分已经泛黄，和纸色分不开，轮廓里整块保留
@@ -98,6 +99,7 @@ def edited(path):
 
 if __name__ == '__main__':
     for sid, (name, box, lo, hi, largest) in PLATES.items():
+        if sid == 's5': continue
         # assets-src/birds/plate-s1-edit.png 存在时优先用手修版，重跑脚本也不会覆盖手工修改
         hand = os.path.join(SRC, f'plate-{sid}-edit.png')
         o = edited(hand) if os.path.exists(hand) else cut(name, box, lo, hi, largest, RESCUE.get(sid))

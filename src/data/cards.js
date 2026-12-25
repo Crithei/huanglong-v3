@@ -590,7 +590,7 @@ HL.data.cards = {
         },
         {
           "label": "绿尾虹雉",
-          "img": "assets/shop/ill-chinese-monal.webp"
+          "img": "assets/shop/ill-chinese-monal-v2.webp"
         },
         {
           "label": "蓝马鸡",

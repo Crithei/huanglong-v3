@@ -31,3 +31,17 @@
 - s45 水彩：Frederick John Shore（1799–1837）的印度鸟类手稿，一张纸上左边是白顶溪鸲、右边是红尾水鸲，白顶溪鸲只有这一张古典画。
 - s4-flight-a / b：红尾水鸲展翅，适合做起飞、落枝动画。
 - 橙翅噪鹛的照片全网只找到一张清晰的（s1-photo），飞行姿态的照片五种鸟里只有红尾水鸲有。
+
+## 山鸟图鉴的照片（2026-12-25 下载，`tools/atlas-photos.py` 用）
+
+| 文件 | 鸟 | 作者 | 授权 | 拍摄 | 来源 |
+|---|---|---|---|---|---|
+| atlas-tit.jpg | 黑冠山雀 | Steve Martin | CC0 | 2024-09-22 黄龙迎宾池 | [iNaturalist](https://www.inaturalist.org/observations/243306771) |
+| atlas-thrush.jpg | 灰头鸫 | 孙娇 | CC BY 4.0 | 2024-05-31 岷山 | [iNaturalist](https://www.inaturalist.org/observations/331112097) |
+| atlas-blue-eared-pheasant.jpg | 蓝马鸡 | Wang.QG | CC BY 4.0 | 2025-06-09 松潘县 | [Commons](https://commons.wikimedia.org/wiki/File:Blue_Eared_Pheasant_(Crossoptilon_auritum),_Songpan_County,_Sichuan_1.jpg) |
+| atlas-chinese-monal.jpg | 绿尾虹雉 | Wang.QG | CC BY 4.0 | 2023-05-30 巴朗山 | [iNaturalist](https://www.inaturalist.org/observations/216029245) |
+| atlas-golden-pheasant.jpg | 红腹锦鸡 | Jmhullot | CC BY 3.0 | 2015-04-26 唐家河 | [Commons](https://commons.wikimedia.org/wiki/File:Golden_Pheasant,_Tangjiahe_Nature_Reserve,_Sichuan.jpg) |
+| atlas-golden-eagle.jpg | 金雕 | Giles Laurent | CC BY-SA 4.0 | 2021-12-31 瑞士 | [Commons](https://commons.wikimedia.org/wiki/File:015_Wild_Golden_Eagle_in_flight_at_Pfyn-Finges_(Switzerland)_Photo_by_Giles_Laurent.jpg) |
+| atlas-black-necked-crane.jpg | 黑颈鹤 | 林孫鋒 | CC BY-SA 4.0 | 2024-10-22 阿坝州 | [iNaturalist](https://www.inaturalist.org/observations/253130179) |
+
+`nine-birds.png` 是项目组素材包 11-5.zip 里的「鸟类九种_习作.png」，`tools/atlas-art.py` 用，不提交。

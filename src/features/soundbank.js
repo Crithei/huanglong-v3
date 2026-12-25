@@ -392,7 +392,7 @@
     if (!t) return;
     S.sound.book = 'collect'; save();
     HL.setPage('play');
-    await HL.tapIntro({ via, book: '声景手册', title: t.title, place: place(t), img: stPhoto(t), color: kind(t.kind).color, no: TG.indexOf(t) + 1, total: TG.length });
+    await HL.tapIntro({ via, book: '声景手册', title: t.title, place: place(t), art: stPhoto(t), focus: [.5, .5, 1], no: TG.indexOf(t) + 1, total: TG.length });
     HL.openBankRec(id);
   };
   HL.bankFromUrl = () => {

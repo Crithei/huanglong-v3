@@ -1,6 +1,7 @@
 /* 发现手记（features/discover.js）：沿用栈道手册的纸、胶带、剪纸山林（styles/sound.css），每本换一种主色 --bk。 */
 
 /* ---------- 互动页：四本切换 ---------- */
+.hb-switch.fx-switch { grid-template-columns: 1fr 1fr; }
 .fx-switch button { position: relative; padding-left: 38px; }
 .fx-switch i { position: absolute; left: 9px; top: 9px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
   font: 600 10.5px var(--serif); font-style: normal; color: #fff; background: var(--bk); }

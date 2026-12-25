@@ -266,13 +266,13 @@
     { nav: '碰一碰', kicker: '现场 · NFC 芯片', title: '手机碰一下展牌，这一站就到了',
       lead: '栈道展牌上贴着 NFC 芯片，手机碰一下直接打开网页，先播一段到达动画，再进这一站的内容。不用装 App，扫二维码也是同一个入口。',
       points: [
-        ['博物画图鉴版', '栈道五只鸟各配一幅 19 世纪博物画：图框展开，墨稿起笔再上色，盖上「已到达」章'],
+        ['彩池版', '一滴水落下，钙华池沿跟着涟漪往外长，正中那一池里浮出这只鸟的博物画，盖上「已到」印'],
         ['点云版', '另起一批芯片：这只鸟羽色的光点排成声波涟漪，旋转着收拢成鸟'],
         ['声景手册采集点', '水声、林声、安静点也贴了芯片，碰一下直接进录音'],
         ['写芯片不用 App', '安卓 Chrome 打开写入页，点一下、贴一下就写好；两种动画的芯片可以并存'],
       ],
-      tries: [['图鉴版 · 橙翅噪鹛', h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); }], ['点云版 · 灰鹡鸰', h => { closeOverlays(h); h.soundArrive('s2', 'nfc', 'points'); }], ['声景 · 瀑布水声', h => { closeOverlays(h); h.bankArrive('w-fall', 'nfc'); }]],
-      notes: ['动画约 3 秒半，点一下画面可以跳过。', '现场芯片写的网址：…/?tag=s1&via=nfc（图鉴版），加 &fx=points 是点云版；写入页地址 ?nfc=write。'],
+      tries: [['彩池版 · 橙翅噪鹛', h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); }], ['点云版 · 灰鹡鸰', h => { closeOverlays(h); h.soundArrive('s2', 'nfc', 'points'); }], ['声景 · 瀑布水声', h => { closeOverlays(h); h.bankArrive('w-fall', 'nfc'); }]],
+      notes: ['动画约 4 秒半，点一下画面可以跳过。', '现场芯片写的网址：…/?tag=s1&via=nfc（彩池版），加 &fx=points 是点云版；写入页地址 ?nfc=write。'],
       apply: h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); },
       match: st => st.tap || ((st.sheet === 'sound' || st.sheet === 'bank') && !st.dv) },
 

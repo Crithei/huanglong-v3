@@ -143,6 +143,8 @@ python tools/check.py
 - `src/data/sounds.js`：声景手册的 9 个采集点，为本项目原型设计。
 - `assets/sound/`：听见黄龙栈道手册的照片和几何小鸟，截自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册（2026-02-03 稿，未定稿，公开使用前需团队确认）。
 - `assets/sound/bird-s1.webp` … `bird-s5.webp`：鸟页上的彩色鸟，从 Wikimedia Commons 照片抠出（`tools/bird-cutout.py`，IS-Net 分割模型），和立体检视用同一张照片：橙翅噪鹛 Sun Jiao（CC BY 4.0）、灰鹡鸰 Petr Knezour（CC BY-SA 4.0，抠图同样按 CC BY-SA 4.0 发布）、戴菊 Alexis Lours（CC BY 4.0）、红尾水鸲与白顶溪鸲 Shiv's fotografia（CC BY 4.0）。鸟页上标了作者和授权。
+- `assets/atlas/photo-*.webp`：山鸟图鉴的实拍抠图（`tools/atlas-photos.py`），照片：黑冠山雀 Steve Martin（CC0，iNaturalist 243306771，黄龙迎宾池）、灰头鸫 孙娇（CC BY 4.0，iNaturalist 331112097）、蓝马鸡 Wang.QG（CC BY 4.0，Commons，松潘县）、绿尾虹雉 Wang.QG（CC BY 4.0，iNaturalist 216029245，巴朗山）、红腹锦鸡 Jmhullot（CC BY 3.0，Commons，唐家河）、金雕 Giles Laurent（CC BY-SA 4.0，Commons，瑞士）、黑颈鹤 林孫鋒（CC BY-SA 4.0，iNaturalist 253130179，阿坝州）。后两张的抠图同样按 CC BY-SA 4.0 发布。
+- `assets/atlas/` 其余六张：周边「小鸟套」插画，从项目组素材包「11-5」的「鸟类九种_习作」拆出（`tools/atlas-art.py`）。
 - `assets/sound/real/`：声纹栈道 2026-11-16 现场实拍（入口、栈道、趣味木屋、骨骼浮雕、互动转筒、飞鸟展牌、鸟名立柱），项目组自拍。
 - `assets/sound/flock/`：点云滚动页（`?flock=1`）的五只鸟点云，从和立体检视同一批 Commons 照片生成（作者与授权同下），页面上每只都标了署名。
 - `assets/sound/3d/`：立体检视用的鸟类照片和景深图（景深图由 Depth Anything V2 生成，属于改编），照片来自 Wikimedia Commons：橙翅噪鹛：Sun Jiao (Interaccoonale)（CC BY 4.0）；灰鹡鸰：Petr Knezour（CC BY-SA 4.0）；戴菊：Alexis Lours（CC BY 4.0）；红尾水鸲：Shiv's fotografia（CC BY 4.0）；白顶溪鸲：Shiv's fotografia（CC BY 4.0）。检视页里每张都标了作者、授权和原链接。`pano-blur.webp` 是用栈道实拍拼接模糊的占位全景。

@@ -103,7 +103,13 @@
       nodes: Object.fromEntries(((HL.data.birds && HL.data.birds.nodes) || []).filter(n => so.nodes && so.nodes[n.id] === true).map(n => [n.id, true])), // 到过的栈道节点
       page: Number.isInteger(so.page) && so.page >= 0 ? so.page : 0,
       page2: Number.isInteger(so.page2) && so.page2 >= 0 ? so.page2 : 0, // 声景手册翻到第几页
-      book: so.book === 'collect' ? 'collect' : 'guide',                   // 互动页显示哪一本
+      page3: Number.isInteger(so.page3) && so.page3 >= 0 ? so.page3 : 0, // 山鸟图鉴翻到第几页
+      book: ['collect', 'atlas'].includes(so.book) ? so.book : 'guide',    // 互动页显示哪一本
+      /* 山鸟图鉴：碰过芯片收到的周边卡片（data/atlas.js 的 sets）和时间 */
+      cards: (() => {
+        const ids = new Set(((HL.data.atlas && HL.data.atlas.sets) || []).flatMap(s => s.cards));
+        return Object.fromEntries(Object.entries(so.cards && typeof so.cards === 'object' ? so.cards : {}).filter(([k, x]) => ids.has(k) && typeof x === 'string' && !isNaN(Date.parse(x))));
+      })(),
       /* 声景手册：每个采集点一张标本（时间、类别、手机猜的类别、频谱数据 spec）；录音本身在 IndexedDB。
          旧版存的是矩形声纹小图 img，读进来后由 soundbank.js 换算成 spec */
       bank: (() => {

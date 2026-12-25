@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'assets-src', 'birds')
 OUT = os.path.join(ROOT, 'assets', 'sound')
 MODEL = os.environ.get('ISNET_MODEL', 'D:/hl-tools/models/isnet-general-use.onnx')
+# s5 白顶溪鸲改由 tools/redstart-cutout.py 抠，指名 s5 才会在这里生成
 PHOTOS = {'s1': 's1-photo.jpg', 's2': 's2-photo-b.jpg', 's3': 's3-photo-a.jpg', 's4': 's4-photo.jpg', 's5': 's5-photo-c.jpg'}
 LONG = 900
 
@@ -48,4 +49,4 @@ def main(ids):
 
 
 if __name__ == '__main__':
-    main([a for a in sys.argv[1:] if a in PHOTOS] or list(PHOTOS))
+    main([a for a in sys.argv[1:] if a in PHOTOS] or [k for k in PHOTOS if k != 's5'])

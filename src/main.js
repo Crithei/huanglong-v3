@@ -23,6 +23,7 @@
   HL.parallax.init(); // 首页滑动视差，见 ui/parallax.js
   HL.bankFromUrl(); // ?rec=w-fall 直接打开那个采集点的录音页，见 features/soundbank.js
   HL.soundFromUrl(); // 网址带 ?tag=s1 时直接打开那个声音驿站（NFC、二维码用），见 features/sound.js
+  HL.cardFromUrl(); // ?card=tit 周边卡片背后的芯片，见 features/atlas.js
   HL.nfcFromUrl(); // ?nfc=write 打开写芯片工具（安卓 Chrome），见 features/nfcwrite.js
   HL.splatFromUrl(); // ?splat=test 打开高斯泼溅测试页（场景文件只在本地），见 features/splattest.js
   HL.flockFromUrl(); // ?flock=1 打开点云滚动页（测试），见 features/flock.js

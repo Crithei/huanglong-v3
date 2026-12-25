@@ -66,9 +66,10 @@
   }
 
   /* 进站方式：芯片、二维码带 via=nfc / via=qr；首页直接打开算 direct */
-  HL.track('open', q.get('via') || (q.has('tag') || q.has('rec') ? 'link' : 'direct'));
+  HL.track('open', q.get('via') || (q.has('tag') || q.has('rec') || q.has('card') ? 'link' : 'direct'));
   if (q.has('tag')) HL.track('arrive', 'tag:' + q.get('tag') + (q.get('fx') ? ':' + q.get('fx') : ''));
   if (q.has('rec')) HL.track('arrive', 'rec:' + q.get('rec'));
+  if (q.has('card')) HL.track('arrive', 'card:' + q.get('card'));
 
   /* 其他脚本都加载完再包：页面切换、打开导游 */
   setTimeout(() => {
