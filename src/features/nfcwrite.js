@@ -3,6 +3,8 @@
    每个芯片写一条网址记录：…/?rec=采集点&via=nfc（声景手册）、…/?tag=s1&via=nfc（栈道手册，彩池动画）
    或 …/?tag=s1&via=nfc&fx=points（栈道手册，点云动画；另起一批芯片，两种并存）。
    周边卡片（小鸟套、书签套）写 …/?card=<鸟>&via=nfc，见 features/atlas.js。
+   覆盖写过的芯片：安卓系统读到带网址的芯片会自己打开网址。只有网页正在扫描（NDEFReader.scan）时，芯片才归网页管，
+   所以这一页开着就一直扫描（guard），关掉才放开：贴早了、写完没拿开，都不会跳走。write() 本来就是整片覆盖，不用先清空。
    iPhone 不能用网页写，只能读：可以复制网址，用 NFC Tools 之类的 App 写。这里不提供「锁定芯片」，锁定不可撤销，要锁请在 App 里做。 */
 (() => {
   'use strict';
@@ -22,8 +24,42 @@
     ];
   }
 
-  let ctrl = null;
+  let ctrl = null;                 // 正在进行的一次写入
   const stop = () => { if (ctrl) { ctrl.abort(); ctrl = null; } };
+
+  /* 一直占着 NFC：贴上来的芯片只交给这一页，系统不会去打开里面的网址 */
+  let guard = null, wrote = null;  // wrote：刚写好的 { 网址, 那一条的提示 }，下次读到同样的网址就算核对过
+  const release = () => { if (guard) { guard.abort(); guard = null; } wrote = null; };
+  function parse(message) {
+    const rec = message.records.find(x => x.recordType === 'url' || x.recordType === 'absolute-url');
+    const url = rec ? new TextDecoder().decode(rec.data) : '';
+    let q = new URLSearchParams(); try { q = new URL(url).searchParams; } catch (e) { /* 空的或不是网址 */ }
+    const key = ['rec', 'tag', 'card'].find(k => q.has(k)), id = key && q.get(key), fx = q.get('fx') || undefined;
+    return { url, p: points().flatMap(g => g.items).find(x => x.key === key && x.id === id && x.fx === fx) };
+  }
+  async function hold() {
+    if (guard) return true;
+    const g = guard = new AbortController();
+    try {
+      const reader = new NDEFReader();
+      reader.onreading = e => {
+        if (ctrl) return; // 正在写，这次读到的是旧内容，不用显示
+        const msg = $('#nfcRead'); if (!msg) return;
+        const { url, p } = parse(e.message), same = wrote && url === wrote.url;
+        if (wrote) wrote.msg.textContent = same ? '已写入，核对无误' : '已写入（刚贴的是另一张芯片）';
+        msg.className = 'nfc-msg ' + (p ? 'is-ok' : 'is-err');
+        msg.textContent = !url ? '这张芯片是空的，或者里面没有网址，可以直接写。' : `${same ? '核对无误，' : ''}这张芯片现在是：${p ? `${p.title}（${p.place}）${p.fx ? '，点云动画' : ''}` : url}`;
+      };
+      await reader.scan({ signal: g.signal });
+      const s = $('#nfcGuard'); if (s) { s.className = 'nfc-state is-ok'; s.innerHTML = `${icon('check')}<span>准备好了。现在贴芯片不会跳转，写过的芯片直接点「写入」就能覆盖。</span>`; }
+      return true;
+    } catch (e) {
+      if (guard === g) guard = null;
+      const s = $('#nfcGuard');
+      if (s && e.name !== 'AbortError') { s.className = 'nfc-state is-no'; s.innerHTML = `${icon('info')}<span>${e.name === 'NotAllowedError' ? '没有 NFC 权限。点地址栏左边的图标，把 NFC 改成允许，再刷新这一页。' : '手机的 NFC 没打开，或者这台手机不支持。打开 NFC 后刷新这一页。'}</span>`; }
+      return false;
+    }
+  }
 
   function open() {
     const prod = location.protocol === 'https:';
@@ -31,11 +67,12 @@
       title: '写入 NFC 芯片', cls: 'nfc-sheet',
       body: `
         <p class="nfc-state ${can ? 'is-ok' : 'is-no'}">${icon(can ? 'check' : 'info')}${can
-          ? '这台手机可以直接写。点「写入」，再把芯片贴到手机背面摄像头下方，听到提示或看到「已写入」再拿开。'
+          ? '这台手机可以直接写。先点「写入」，再把芯片贴到手机背面摄像头下方，看到「已写入」再拿开。'
           : '这个浏览器不能写芯片。请用安卓手机的 Chrome 打开这个网址；也可以点「复制」，用 NFC Tools 之类的 App 写入。'}</p>
         ${prod ? '' : `<p class="nfc-state is-no">${icon('info')}现在是本地地址（${esc(location.host)}），写进去的网址别人打不开。正式布置请在线上网址打开本页。</p>`}
         <p class="nfc-base">写入的网址前缀：<code>${esc(base())}</code></p>
-        ${can ? `<button class="btn btn-ghost nfc-read" type="button" data-act="nfc-read">${icon('zoom')}读取一张芯片核对</button><p class="nfc-msg" id="nfcRead" role="status"></p>` : ''}
+        ${can ? `<p class="nfc-state is-no" id="nfcGuard">${icon('info')}<span>先别贴芯片。点一下下面的「准备好 NFC」，否则写过的芯片一贴上来，手机会直接打开里面的网址。</span></p>
+          <button class="btn btn-ghost nfc-read" type="button" data-act="nfc-read">${icon('zoom')}准备好 NFC，贴一张看看写了什么</button><p class="nfc-msg" id="nfcRead" role="status"></p>` : ''}
         ${points().map(g => `<h3 class="nfc-h">${esc(g.group)}</h3>
           <ul class="nfc-list">${g.items.map(p => `<li style="--k:${p.color}">
             <i class="nfc-no">${p.no}</i>
@@ -45,51 +82,48 @@
               <button class="btn btn-ghost btn-sm" type="button" data-act="nfc-copy" data-key="${p.key}" data-id="${p.id}" data-fx="${p.fx || ''}">复制</button>
               <button class="btn btn-ghost btn-sm" type="button" data-act="nfc-try" data-key="${p.key}" data-id="${p.id}" data-fx="${p.fx || ''}">预览</button>
             </div></li>`).join('')}</ul>`).join('')}
-        <p class="note">一个芯片写一个点位。写之前先把芯片贴在要放的位置旁边编好号，写完用「读取」核对一遍再固定。</p>`,
+        <p class="note">一个芯片写一个点位。写之前先把芯片贴在要放的位置旁边编好号，写完拿开再贴一次，会显示「核对无误」，对了再固定。全部写完再关掉这一页。</p>`,
     });
+    /* 以前允许过 NFC 的，打开这一页就直接占住，不用再点 */
+    if (can && navigator.permissions) navigator.permissions.query({ name: 'nfc' }).then(p => { if (p.state === 'granted' && $('#nfcGuard')) hold(); }).catch(() => { /* 查不了就等用户点 */ });
   }
 
   HL.act('nfc-write', async el => {
-    stop();
+    stop(); wrote = null;
     const { key, id, fx } = el.dataset, msg = $('#nfc-' + key + '-' + id + (fx ? '-' + fx : '')), url = urlFor(key, id, fx);
-    ctrl = new AbortController();
-    const timer = setTimeout(stop, 25000);
-    msg.textContent = '请把芯片贴到手机背面…'; msg.className = 'nfc-msg is-wait';
+    document.querySelectorAll('.nfc-list .nfc-msg.is-wait').forEach(m => { m.textContent = ''; m.className = 'nfc-msg'; });
+    const say = (t, k) => { msg.textContent = t; msg.className = 'nfc-msg ' + k; };
+    say('正在准备 NFC，先别贴…', 'is-wait');
+    const me = ctrl = new AbortController(); // 先登记，准备期间读到的旧内容就不显示
+    if (!await hold()) { if (ctrl === me) ctrl = null; say('NFC 没准备好，看上面的提示。', 'is-err'); return; }
+    if (me.signal.aborted) return;
+    const timer = setTimeout(() => me.abort(), 30000);
+    say('把芯片贴到手机背面，写过的会直接覆盖…', 'is-wait');
     try {
-      await new NDEFReader().write({ records: [{ recordType: 'url', data: url }] }, { signal: ctrl.signal, overwrite: true });
-      msg.textContent = '已写入'; msg.className = 'nfc-msg is-ok';
+      for (;;) {
+        try { await new NDEFReader().write({ records: [{ recordType: 'url', data: url }] }, { signal: me.signal, overwrite: true }); break; }
+        catch (e) { // 没贴稳：接着等，不用重新点
+          if (me.signal.aborted || !['NetworkError', 'NotReadableError'].includes(e.name)) throw e;
+          say('没贴稳，拿开再贴一次，贴上后别动', 'is-wait'); await new Promise(ok => setTimeout(ok, 350));
+        }
+      }
+      wrote = { url, msg }; say('已写入，可以拿开了', 'is-ok');
       try { navigator.vibrate && navigator.vibrate(30); } catch (e) { /* 不支持 */ }
     } catch (e) {
-      msg.className = 'nfc-msg is-err';
-      msg.textContent = e.name === 'AbortError' ? '超时了，没有碰到芯片。再点一次写入。'
+      if (ctrl !== me && me.signal.aborted) return; // 点了别的点位，这次作废
+      say(me.signal.aborted ? '超时了，没有碰到芯片。再点一次写入。'
         : e.name === 'NotAllowedError' ? '没有 NFC 权限，或者手机的 NFC 没打开。'
-        : e.name === 'NotSupportedError' ? '芯片不支持写入，可能已经锁定。'
-        : `写入失败：${e.message || e.name}`;
-    } finally { clearTimeout(timer); ctrl = null; }
+        : e.name === 'NotSupportedError' ? '写不进去：芯片可能被锁定了，锁定的芯片不能改，换一张。'
+        : `写入失败：${e.message || e.name}`, 'is-err');
+    } finally { clearTimeout(timer); if (ctrl === me) ctrl = null; }
   });
 
   HL.act('nfc-read', async () => {
-    stop();
-    const msg = $('#nfcRead'), reader = new NDEFReader();
-    ctrl = new AbortController();
-    const timer = setTimeout(stop, 25000);
-    msg.textContent = '请把芯片贴到手机背面…'; msg.className = 'nfc-msg is-wait';
-    try {
-      await reader.scan({ signal: ctrl.signal });
-      reader.onreading = e => {
-        const rec = e.message.records.find(r => r.recordType === 'url' || r.recordType === 'absolute-url');
-        const url = rec ? new TextDecoder().decode(rec.data) : '';
-        const q = url ? new URL(url).searchParams : new URLSearchParams(), key = ['rec', 'tag', 'card'].find(k => q.has(k)), id = key && q.get(key);
-        const fx = q.get('fx') || undefined, p = points().flatMap(g => g.items).find(x => x.key === key && x.id === id && x.fx === fx);
-        msg.className = 'nfc-msg ' + (p ? 'is-ok' : 'is-err');
-        msg.textContent = !rec ? `这张芯片里没有网址（序列号 ${e.serialNumber || '未知'}）。`
-          : p ? `${p.no}. ${p.title}（${p.place}）：${url}` : `网址不是本项目的点位：${url}`;
-        clearTimeout(timer); stop();
-      };
-    } catch (e) {
-      clearTimeout(timer);
-      msg.className = 'nfc-msg is-err'; msg.textContent = e.name === 'AbortError' ? '超时了，没有碰到芯片。' : `读取失败：${e.message || e.name}`;
-    }
+    stop(); wrote = null;
+    const msg = $('#nfcRead');
+    msg.textContent = '正在准备…'; msg.className = 'nfc-msg is-wait';
+    if (await hold()) { if (msg.classList.contains('is-wait')) msg.textContent = '把芯片贴到手机背面，这里会显示它写的是什么'; }
+    else msg.textContent = '';
   });
 
   HL.act('nfc-copy', async el => {
@@ -99,12 +133,12 @@
 
   /* 预览：不用芯片，直接播一遍碰一碰的动画 */
   HL.act('nfc-try', el => {
-    stop(); HL.closeSheet();
+    HL.closeSheet();
     if (el.dataset.key === 'rec') HL.bankArrive(el.dataset.id, 'nfc'); else if (el.dataset.key === 'card') HL.cardArrive(el.dataset.id, 'nfc'); else HL.soundArrive(el.dataset.id, 'nfc', el.dataset.fx);
   });
 
   const close = HL.closeSheet;
-  HL.closeSheet = () => { stop(); close(); };
+  HL.closeSheet = () => { stop(); release(); close(); };
 
   HL.nfcFromUrl = () => {
     const params = new URLSearchParams(location.search);
