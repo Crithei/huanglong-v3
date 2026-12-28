@@ -9,7 +9,10 @@
 (() => {
   'use strict';
   const { $, esc, icon } = HL;
-  const can = 'NDEFReader' in window;
+  /* 三星浏览器有 NDEFReader，也会说扫描成功，实际收不到芯片，一贴就被系统打开，所以不算能写 */
+  const samsung = /SamsungBrowser/i.test(navigator.userAgent), can = 'NDEFReader' in window && !samsung;
+  /* 用 Chrome 重新打开这一页（安卓的 intent 链接；没装 Chrome 就去应用商店） */
+  const inChrome = () => `intent://${location.host}${location.pathname}?nfc=write#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')};end`;
   const base = () => location.origin + location.pathname;
   const urlFor = (key, id, fx) => `${base()}?${key}=${id}&via=nfc${fx ? `&fx=${fx}` : ''}`;
 
@@ -28,8 +31,12 @@
   const stop = () => { if (ctrl) { ctrl.abort(); ctrl = null; } };
 
   /* 一直占着 NFC：贴上来的芯片只交给这一页，系统不会去打开里面的网址 */
-  let guard = null, wrote = null;  // wrote：刚写好的 { 网址, 那一条的提示 }，下次读到同样的网址就算核对过
-  const release = () => { if (guard) { guard.abort(); guard = null; } wrote = null; };
+  let guard = null, heard = false, left = false, wrote = null;  // heard：真的读到过芯片；left：页面被切走过
+  // wrote：刚写好的 { 网址, 那一条的提示 }，下次读到同样的网址就算核对过
+  const release = () => { if (guard) { guard.abort(); guard = null; } wrote = null; heard = false; };
+  const tell = (ok, html) => { const s = $('#nfcGuard'); if (s) { s.className = 'nfc-state ' + (ok ? 'is-ok' : 'is-no'); s.innerHTML = `${icon(ok ? 'check' : 'info')}<span>${html}</span>`; } };
+  const ready = () => { heard = true; tell(true, '准备好了，这台手机的芯片归这一页管。写过的芯片直接点「写入」就能覆盖。'); };
+  const OTHER = '改用 NFC Tools 这个 App：点下面的「复制」，在 App 里选「写」→「添加记录」→「网址」，粘贴后写入，会直接覆盖。';
   function parse(message) {
     const rec = message.records.find(x => x.recordType === 'url' || x.recordType === 'absolute-url');
     const url = rec ? new TextDecoder().decode(rec.data) : '';
@@ -43,6 +50,7 @@
     try {
       const reader = new NDEFReader();
       reader.onreading = e => {
+        if (!heard) ready();
         if (ctrl) return; // 正在写，这次读到的是旧内容，不用显示
         const msg = $('#nfcRead'); if (!msg) return;
         const { url, p } = parse(e.message), same = wrote && url === wrote.url;
@@ -51,12 +59,11 @@
         msg.textContent = !url ? '这张芯片是空的，或者里面没有网址，可以直接写。' : `${same ? '核对无误，' : ''}这张芯片现在是：${p ? `${p.title}（${p.place}）${p.fx ? '，点云动画' : ''}` : url}`;
       };
       await reader.scan({ signal: g.signal });
-      const s = $('#nfcGuard'); if (s) { s.className = 'nfc-state is-ok'; s.innerHTML = `${icon('check')}<span>准备好了。现在贴芯片不会跳转，写过的芯片直接点「写入」就能覆盖。</span>`; }
+      if (!heard) tell(false, '先拿一张芯片贴一下试读。下面显示出内容，才算准备好；要是手机跳走了，说明这个浏览器管不住芯片。');
       return true;
     } catch (e) {
       if (guard === g) guard = null;
-      const s = $('#nfcGuard');
-      if (s && e.name !== 'AbortError') { s.className = 'nfc-state is-no'; s.innerHTML = `${icon('info')}<span>${e.name === 'NotAllowedError' ? '没有 NFC 权限。点地址栏左边的图标，把 NFC 改成允许，再刷新这一页。' : '手机的 NFC 没打开，或者这台手机不支持。打开 NFC 后刷新这一页。'}</span>`; }
+      if (e.name !== 'AbortError') tell(false, e.name === 'NotAllowedError' ? '没有 NFC 权限。点地址栏左边的图标，把 NFC 改成允许，再刷新这一页。' : '手机的 NFC 没打开，或者这台手机不支持。打开 NFC 后刷新这一页。');
       return false;
     }
   }
@@ -68,7 +75,9 @@
       body: `
         <p class="nfc-state ${can ? 'is-ok' : 'is-no'}">${icon(can ? 'check' : 'info')}${can
           ? '这台手机可以直接写。先点「写入」，再把芯片贴到手机背面摄像头下方，看到「已写入」再拿开。'
+          : samsung ? '现在用的是三星浏览器，它写不了芯片，一贴上去手机就会打开旧网址。换成 Chrome 就可以写。'
           : '这个浏览器不能写芯片。请用安卓手机的 Chrome 打开这个网址；也可以点「复制」，用 NFC Tools 之类的 App 写入。'}</p>
+        ${samsung ? `<a class="btn btn-primary nfc-read" href="${esc(inChrome())}">用 Chrome 打开这一页</a>` : ''}
         ${prod ? '' : `<p class="nfc-state is-no">${icon('info')}现在是本地地址（${esc(location.host)}），写进去的网址别人打不开。正式布置请在线上网址打开本页。</p>`}
         <p class="nfc-base">写入的网址前缀：<code>${esc(base())}</code></p>
         ${can ? `<p class="nfc-state is-no" id="nfcGuard">${icon('info')}<span>先别贴芯片。点一下下面的「准备好 NFC」，否则写过的芯片一贴上来，手机会直接打开里面的网址。</span></p>
@@ -107,6 +116,7 @@
           say('没贴稳，拿开再贴一次，贴上后别动', 'is-wait'); await new Promise(ok => setTimeout(ok, 350));
         }
       }
+      if (!heard) ready();
       wrote = { url, msg }; say('已写入，可以拿开了', 'is-ok');
       try { navigator.vibrate && navigator.vibrate(30); } catch (e) { /* 不支持 */ }
     } catch (e) {
@@ -135,6 +145,13 @@
   HL.act('nfc-try', el => {
     HL.closeSheet();
     if (el.dataset.key === 'rec') HL.bankArrive(el.dataset.id, 'nfc'); else if (el.dataset.key === 'card') HL.cardArrive(el.dataset.id, 'nfc'); else HL.soundArrive(el.dataset.id, 'nfc', el.dataset.fx);
+  });
+
+  /* 正等着芯片，页面却被切走、又从没读到过：多半是系统把芯片抢去打开了，回来时直接给出换法 */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { left = !!guard && !heard; return; }
+    if (left && !heard && $('#nfcGuard')) { stop(); tell(false, `刚才是不是贴上芯片就跳走了？这说明手机没把芯片交给这一页，再试也一样。${OTHER}`); }
+    left = false;
   });
 
   const close = HL.closeSheet;

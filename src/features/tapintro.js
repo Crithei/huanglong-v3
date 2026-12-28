@@ -8,11 +8,12 @@
    画布里的时间线（秒）：0.15 水滴落下 → 0.55 碰到水面 → 0.7–2.4 池沿往外长 → 1.3–2.8 画面浮清 → 2.3 名字 → 2.9 盖章 → 4.6 退场。
    没有 WebGL2，或者系统开了「减少动态效果」：换成一张静止的池子（CSS 画的），只淡入淡出。
 
+   传了 collage（鸟的 id）是「撕纸拼贴」版：书签套五只鸟各有一套分镜，见 features/collage.js；图层没载下来就退回彩池版。
    传了 points（鸟的 id）是另一种「点云」版（芯片网址带 fx=points 时，另一批芯片用）：深色底上，光点排成声波涟漪，旋转着收拢成鸟
    （点云数据和渲染器见 features/flock.js）；点云加载不了时退回彩池版。
    轻点任意处跳过。
 
-   HL.tapIntro({ via, book, title, place, no, total, seal, latin, art, focus, points }) 返回 Promise，动画开始退场时 resolve：
+   HL.tapIntro({ via, book, title, place, no, total, seal, latin, art, focus, points, collage }) 返回 Promise，动画开始退场时 resolve：
      art    正中那一池里的画：不透明的插画 / 照片，或透明底的抠图（会垫一层钙华色的池底）
      focus  插画的取景 [中心 x, 中心 y, 放大]（0–1）。给了就铺满池子；不给就整张放进池子
      seal   印章上的字，默认「已到」；no / total 是第几个、共几个（周边芯片是集到几张）
@@ -228,8 +229,51 @@
     });
   };
 
+  /* ---------- 撕纸拼贴版：先盖着一层纸等图层载好，再开始走时间；减少动态效果时直接停在最后的样子，淡入淡出 ---------- */
+  async function collageIntro(o) {
+    const calm = reduced(), C = HL.collage, st = C.build(o.collage, o, VIA[o.via] || '到站'), el = st.el, root = document.documentElement;
+    if (calm) el.style.opacity = 0; // 图没载齐之前鸟是散的，载齐了再淡入
+    else { st.draw(0); root.classList.add('is-tapping'); } // 盖住的页面先不画，省一半的帧时间；退场前放回来
+    const show = () => root.classList.remove('is-tapping');
+    let over = false, early = null; // 图还没载好就被点了：直接结束
+    const hint = setTimeout(() => el.classList.add('is-wait'), 900); // 网慢时先把「轻点继续」亮出来
+    const key = e => { if (['Escape', 'Enter', ' '].includes(e.key)) { e.preventDefault(); early(); } };
+    document.addEventListener('keydown', key);
+    const drop = () => { show(); document.removeEventListener('keydown', key); st.free(); el.remove(); };
+    const tapped = new Promise(ok => { early = () => { over = true; ok('skip'); }; el.addEventListener('click', () => early()); });
+    const got = await Promise.race([st.ready.then(() => 'ok'), tapped, new Promise(r => setTimeout(r, 7000, 'slow'))]).catch(() => 'fail');
+    clearTimeout(hint);
+    if (got === 'skip') { drop(); return; }
+    if (got !== 'ok') { drop(); throw new Error('collage ' + got); }
+    el.classList.remove('is-wait');
+    if (calm) { st.draw(st.end - .05); el.style.opacity = ''; el.classList.add('is-calm'); } else st.live();
+    return new Promise(done => {
+      let clock = 0, last = 0, warm = 0, tOut = 0; const timers = []; // clock 是动画走到第几秒：一帧一帧累加，卡一下就慢一下，不会跳过撕纸
+      const finish = () => {
+        if (over) return; over = true; timers.forEach(clearTimeout); tOut = performance.now();
+        show(); el.classList.add('is-out'); done();
+        setTimeout(drop, calm ? 420 : C.OUT * 1000 + 60); // 这一秒里纸还挡着点击，连点两下不会点到下面的页面
+      };
+      early = finish;
+      const ua = navigator.userActivation;
+      if (!calm && navigator.vibrate && ua && ua.hasBeenActive) timers.push(setTimeout(() => { try { navigator.vibrate([18, 40, 10]); } catch (e) { /* 不支持就算了 */ } }, 450));
+      timers.push(setTimeout(finish, calm ? 1800 : st.end * 1000 + 4000)); // 正常由下面的 clock 结束，这里兜底
+      if (calm) return;
+      const frame = now => {
+        if (!el.isConnected) return;
+        if (warm++ > 2) clock += Math.min(now - last, 50) / 1000; // 头几帧是图片第一次上屏，不算时间
+        last = now;
+        st.draw(clock, over ? Math.min(1, Math.max(0, now - tOut) / 1000 / C.OUT) : 0);
+        if (!over && clock >= st.end) finish();
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
   /* 只画某一刻：先等图，再停在第 sec 秒；out 是退场进度 0–1 */
   const still = async (o, sec, out = 0) => {
+    if (o.collage && HL.collage && HL.collage.has(o.collage)) { const st = HL.collage.build(o.collage, o, VIA[o.via] || '到站'); await st.ready; st.draw(sec, out); st.el.stage = st; return st.el; } // el.stage.draw(秒, 退场) 可以接着画别的时刻
     const el = shell(o, VIA[o.via] || '到站'); el.classList.add('is-go', 'is-frozen'); el.style.setProperty('--at', `-${sec}s`);
     document.body.append(el);
     const st = stage(el.querySelector('.tw-canvas'), o), img = await picture(o.art || o.img).catch(() => null);
@@ -292,6 +336,9 @@
   HL.tapIntro = async o => {
     if (o.points && !reduced() && HL.pointCloud) {
       try { return await pointsIntro(o, VIA[o.via] || '到站'); } catch (e) { /* 点云不行，退回彩池版 */ }
+    }
+    if (o.collage && HL.collage && HL.collage.has(o.collage)) {
+      try { return await collageIntro(o); } catch (e) { console.warn('[HL] 拼贴动画没载下来，改播彩池版', e); }
     }
     return poolIntro(o);
   };

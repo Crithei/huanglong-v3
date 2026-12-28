@@ -452,6 +452,12 @@ if discover is not None and stations is not None:
             if i not in photo_ok:
                 err("discover.%s：景点 %s 不存在或没有照片" % (bid, i))
 
+# ---------- 碰一碰拼贴动画：index.html 里的预载名单和图层文件一致 ----------
+listed = {"%s-%s.webp" % (b, n) for b, ns in re.findall(r"'([\w-]+)':'([\w -]+)'", read("index.html")) for n in ns.split()}
+have = set(os.listdir(os.path.join(ROOT, "assets", "atlas", "collage")))
+if listed != have:
+    err("index.html 的拼贴图层预载名单和 assets/atlas/collage/ 对不上：%s" % "、".join(sorted(listed ^ have)))
+
 # ---------- 结果 ----------
 for w in warnings:
     print("提醒  " + w)

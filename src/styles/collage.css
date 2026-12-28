@@ -1,0 +1,21 @@
+/* 碰一碰「撕纸拼贴」动画（features/collage.js）。位置和时间都由脚本逐帧写在 transform / opacity 上，这里只管长相。
+   名字、抬头、印章的字号用 em：1em 等于设计稿上的 10 个单位，跟着舞台一起缩放。 */
+.tap.is-collage { --dim: 1; }
+.tc-dim { position: absolute; inset: 0; background: #14262b; opacity: var(--dim); }
+.tc-sheet { position: absolute; left: 50%; top: 0; background: #fbf6ea; transform-origin: 0 0; will-change: transform; }
+.tc-stage { position: absolute; inset: 0; overflow: hidden; }
+.tc-l { position: absolute; left: 0; top: 0; will-change: transform, opacity; backface-visibility: visible; }
+.tc-l > img { display: block; width: 100%; height: auto; }
+.tc-cap { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #1f3f4c; }
+.tc-cap b { font: 700 3.5em/1.15 var(--serif); letter-spacing: .14em; margin-right: -.14em; } .tc-cap b.is-long { font-size: 2.9em; letter-spacing: .06em; margin-right: -.06em; }
+.tc-cap em { margin-top: .15em; font: italic 1.35em/1.35 var(--serif); color: #55676a; } .tc-cap small { margin-top: .2em; font-size: 1.2em; line-height: 1.35; letter-spacing: .06em; color: #a13c26; }
+.tc-head { display: flex; align-items: center; justify-content: center; gap: .7em; background: rgba(233, 196, 106, .92); color: #3a2c12; clip-path: polygon(0 10%, 1.5% 32%, 0 55%, 1.5% 78%, 0 100%, 100% 96%, 98.5% 72%, 100% 48%, 98.5% 24%, 100% 0); }
+.tc-head span { font: 600 1.25em/1 var(--serif); letter-spacing: .16em; } .tc-head i { width: .4em; height: .4em; border-radius: 50%; background: #a13c26; }
+.tc-seal { display: grid; place-content: center; justify-items: center; gap: .2em; color: #fff3df; background: #b43a2a; border-radius: .5em .7em .4em .8em; box-shadow: inset 0 0 0 .15em #b43a2a, inset 0 0 0 .25em rgba(255, 236, 210, .75), 0 .4em 1em rgba(20, 20, 10, .35); }
+.tc-seal b { font: 700 1.8em/1.1 var(--serif); writing-mode: vertical-rl; letter-spacing: .06em; } .tc-seal small { font-size: 1em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.is-collage .tap-skip { left: 50%; right: auto; transform: translateX(-50%); bottom: calc(36px + env(safe-area-inset-bottom)); padding: .45em 1em .45em 1.2em; border-radius: 1.2em; background: rgba(20, 38, 43, .62); color: #fff; white-space: nowrap; }
+.is-collage.is-wait .tap-skip { opacity: .85 !important; transition: opacity .5s ease; }
+@media (max-height: 640px) { .is-collage .tap-skip { bottom: calc(31px + env(safe-area-inset-bottom)); font-size: 11px; padding-block: .25em; } }
+.tap.is-collage.is-calm { animation: tc-fade .4s ease both; } .tap.is-collage.is-calm.is-out { opacity: 0; transition: opacity .4s ease; animation: none; }
+.is-tapping body > *:not(.tap) { visibility: hidden; }
+@keyframes tc-fade { from { opacity: 0; } }

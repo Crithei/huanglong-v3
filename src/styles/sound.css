@@ -454,27 +454,36 @@
 /* ---------- 山鸟图鉴（features/atlas.js）：彩池蓝的封面，实拍抠图落在纸上 ---------- */
 .hb-cover.is-atlas, .hb-back.is-atlas { background-color: #1f4a63; background-image: radial-gradient(rgba(255, 255, 255, .06) 1px, transparent 1.3px), radial-gradient(120% 70% at 50% 0%, #3f8a9c, transparent 70%); background-size: 11px 13px, 100% 100%; }
 .is-atlas .pc-forest .f1 { fill: #2f6f86 !important; } .is-atlas .pc-forest .f2 { fill: #173c50 !important; } .is-atlas .pc-forest .f3 { fill: #0f2a39 !important; }
-.at-fan { position: relative; flex: none; width: 92%; height: 45%; margin-top: 4px; }
-.at-fan img { position: absolute; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(6, 22, 32, .45)); }
-.at-fan .is-golden-pheasant { left: 6%; top: 2%; height: 100%; transform: rotate(14deg); } .at-fan .is-chinese-monal { right: -4%; bottom: 0; width: 62%; } .at-fan .is-tit { right: 12%; top: 0; height: 46%; }
-.at-toc h4 { margin: 6px 0 5px; font-size: 16px; } .at-toc h4 small { margin-left: 6px; font-weight: 400; }
-.at-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
-.at-grid button { position: relative; padding: 0; text-align: center; }
-.at-grid img { display: block; width: 100%; aspect-ratio: 1.12; padding: 5px; object-fit: contain; border: 3px solid #fffdf6; background: radial-gradient(circle at 50% 45%, #f3ead2, #e2d5b4); box-shadow: 0 1px 4px rgba(50, 35, 10, .28); }
-.at-grid.is-small { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 12px; padding: 0 10px; } .at-grid.is-bookmark { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-.at-grid.is-bookmark img { aspect-ratio: 1 / 1.5; padding: 3px; }
-.at-grid b { display: block; margin-top: 3px; font: 600 11.5px/1.3 var(--serif); color: #2a2418; white-space: nowrap; } .at-grid.is-bookmark b { font-size: 11px; }
-.at-grid small { display: block; font-size: 9.5px; line-height: 1.2; color: #2e6e66; }
-.at-grid i { position: absolute; right: -4px; top: -4px; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 4px; background: #b43a2a; color: #fff3df; font: 700 11px var(--serif); font-style: normal; transform: rotate(6deg); }
-.at-stage { flex: none; height: 40%; } .at-stage .pc-cut { position: absolute; left: 4%; top: 1%; width: 92%; height: 97%; } .at-stage .bd-blob { inset: 9% 12% 8%; }
+/* 封面：整张剪纸拼贴，标题写在中间那张撕纸上（位置跟着图走，用百分比；字号跟着页宽走） */
+.hb-cover.is-atlas { padding: 0; container-type: inline-size; } .at-cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.at-title { position: absolute; left: 15%; right: 17%; top: 59%; height: 17%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; color: #1f3f4c; text-align: center; transform: rotate(-1.2deg); }
+.at-title small { font-size: max(9px, 2.8cqw); letter-spacing: .24em; color: #55676a; } .at-title h3 { margin: 0; font: 700 11.6cqw/1.1 var(--serif); letter-spacing: .14em; text-indent: .14em; } .at-title p { margin: 0; font: 600 max(11px, 3.7cqw)/1.4 var(--serif); color: #a13c26; }
+.hb-cover.is-atlas .hb-hint { left: 53%; bottom: 8px; padding: 3px 11px 4px; border-radius: 999px; background: rgba(18, 42, 54, .78); white-space: nowrap; translate: -50% 0; }
+/* 目录：一行一种鸟，右端的页码签和鸟页上的书签同色、同高 */
+.hb-page.at-toc { padding-right: 0; } .at-toc .hb-run { margin-right: 14px; } .at-toc h4 { margin: 0; font-size: 18px; }
+.at-list { position: absolute; left: 20px; right: 0; top: 72px; bottom: 14px; display: grid; grid-auto-rows: 1fr; gap: 5px; }
+.at-list button { position: relative; min-height: 0; display: flex; align-items: center; gap: 10px; padding: 0; text-align: left; border-bottom: 1px dashed #dccfa9; }
+.at-list button:last-child { border-bottom: 0; }
+.at-th { flex: none; width: 62px; height: 100%; min-height: 0; display: grid; place-items: center; }
+.at-th img { width: 100%; height: 100%; min-height: 0; max-height: 54px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(50, 35, 10, .35)); }
+.at-nm { flex: 1; min-width: 0; } .at-nm b { display: block; font: 600 15.5px/1.3 var(--serif); color: #2a2418; } .at-nm small { display: block; margin-top: 1px; font-size: 11px; line-height: 1.35; color: #7d6e4c; }
+.at-list i { flex: none; padding: 2px 5px 3px; border-radius: 3px; background: #b43a2a; color: #fff3df; font: 700 10.5px/1.2 var(--serif); font-style: normal; transform: rotate(-4deg); }
+.at-list em { flex: none; align-self: stretch; width: 30px; margin: 2px 0; display: grid; place-items: center; border-radius: 7px 0 0 7px; background: var(--c); color: #2a2418; font: 600 12.5px var(--serif); font-style: normal; box-shadow: 0 1px 3px rgba(50, 35, 10, .25); }
+/* 鸟页右边的书签：一种鸟一枚，竖排名字，正翻着的那枚伸长一点、换成朱红 */
+.hb-page.has-marks { padding-right: 40px; } .hb-page.at-bird .bd-protect { right: 0; top: 15px; transform: rotate(2deg); }
+.at-marks { position: absolute; z-index: 3; right: 0; top: 72px; bottom: 14px; width: 32px; display: grid; grid-auto-rows: 1fr; gap: 5px; }
+.at-marks button { min-height: 0; padding: 0 0 0 6px; display: flex; }
+.at-marks span { flex: 1; display: grid; place-items: center; writing-mode: vertical-rl; border-radius: 7px 0 0 7px; background: var(--c); color: #2a2418; font: 600 11.5px/1 var(--serif); letter-spacing: 1px; white-space: nowrap; box-shadow: 0 1px 3px rgba(50, 35, 10, .25); }
+.at-marks [aria-current] { padding-left: 0; } .at-marks [aria-current] span { background: #b43a2a; color: #fff6e6; }
+.at-stage { flex: none; height: 37%; } .at-stage .pc-cut { position: absolute; left: 4%; top: 1%; width: 92%; height: 97%; } .at-stage .bd-blob { inset: 9% 12% 8%; }
 .at-credit { display: block; margin: 3px 0 0; text-align: center; font-size: 10.5px; line-height: 1.4; color: #7d6e4c; text-decoration: underline; text-decoration-color: rgba(125, 110, 76, .35); text-underline-offset: 3px; }
 .at-card { position: absolute; z-index: 2; right: 0; top: 2px; width: 62px; transform: rotate(5deg); } .at-card img { display: block; width: 100%; height: 84px; object-fit: cover; object-position: 50% 32%; border: 3px solid #fffdf6; background: #eee3ca; box-shadow: 0 2px 7px rgba(50, 35, 10, .32); }
 .at-card i { position: absolute; left: -9px; bottom: -5px; padding: 3px 5px; border-radius: 3px; background: #b43a2a; color: #fff3df; font: 700 11px/1.2 var(--serif); font-style: normal; } .at-card .pc-tape { width: 34px; height: 12px; top: -7px; }
-.hb-page .at-line { margin: 5px 0 4px; font-size: 13.5px; }
-.at-where { margin-top: 6px; padding: 8px 10px 9px; background: #e3ede4; border-radius: 3px 8px 5px 7px; } .at-where.is-away { background: #e6e9ef; }
-.at-where b { font: 600 13px var(--serif); color: #235c55; } .at-where.is-away b { color: #37547a; } .at-where p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: #3a3122; }
+.hb-page .at-line { margin: 5px 0 4px; font-size: 13.5px; } .at-bird .bd-name { position: relative; margin-top: 3px; } .at-bird .bd-name i { display: block; line-height: 1.4; }
+.at-where { margin-top: 6px; padding: 8px 10px 9px; background: #e3ede4; border-radius: 3px 8px 5px 7px; }
+.at-where b { font: 600 13px var(--serif); color: #235c55; } .at-where p { margin: 2px 0 0; font-size: 12px; line-height: 1.6; color: #3a3122; }
 .at-tip { display: flex; gap: 5px; margin-top: 6px; } .at-tip .i { flex: none; width: 13px; height: 13px; margin-top: 2px; }
-.at-life .at-lo, .at-life .at-hi { bottom: -2px; transform: translateX(-50%); }
+.at-life .at-lo, .at-life .at-hi { bottom: -2px; white-space: nowrap; transform: translateX(-50%); }
 .at-life .lf { margin-top: 2px; } .at-fam { margin-top: auto; padding-top: 6px; }
 .at-src ul { margin: 4px 0 6px; padding: 0; list-style: none; display: grid; gap: 5px; } .at-src li { font-size: 11.5px; line-height: 1.5; } .at-src li b { display: inline-block; width: 5.4em; font: 600 12px var(--serif); color: #2a2418; } .at-src a { color: #235c55; }
 /* 很窄的手机（320 一档）：插画收小，省掉几行次要的字 */
@@ -482,7 +491,9 @@
   .at-bird .at-tip { display: none; } .at-stage { height: 29%; } .at-credit { font-size: 9.5px; } .at-card { width: 44px; } .at-card img { height: 58px; }
   .at-bird .bd-name h4 { font-size: 20px; } .hb-page .at-line { display: none; }
   .at-bird .at-where { padding: 5px 8px 6px; } .at-bird .at-where p, .at-bird .at-tip { font-size: 11px; line-height: 1.5; }
-  .at-grid.is-small { gap: 5px 14px; padding: 0 20px; } .at-toc .hb-foot { display: none; }
+  .at-nm b { font-size: 14px; } .at-nm small { font-size: 10.5px; } .at-th { width: 54px; }
+  .at-marks span { font-size: 10.5px; letter-spacing: 0; }
+  .at-life .at-fam { display: none; } .at-life .alt { flex: none; } .at-life .lf { gap: 1px 7px; } .at-life .lf-cut { width: 58px; height: 46px; } .at-life .hb-link { margin-top: auto; }
   .at-life .hb-p, .at-life .lf { font-size: 10.5px; line-height: 1.42; }
   .at-src { overflow-y: auto; } .at-src .hb-p, .at-src li { font-size: 10.5px; line-height: 1.45; }
 }

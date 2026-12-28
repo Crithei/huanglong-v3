@@ -34,7 +34,6 @@
 .is-pool.is-go .tw-seal { animation: tw-press .42s cubic-bezier(.3, 1.5, .5, 1) calc(2.9s + var(--at)) both; }
 .is-pool.is-go .tap-skip { animation: tw-in .6s ease calc(1.6s + var(--at)) both; }
 .is-pool.is-frozen * { animation-play-state: paused !important; }
-.is-pool.is-out { pointer-events: none; }
 .is-pool.is-out .tw-head, .is-pool.is-out .tw-cap, .is-pool.is-out .tw-seal, .is-pool.is-out .tap-skip { opacity: 0; animation: tw-leave .45s ease both; }
 @keyframes tw-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes tw-surface { from { opacity: 0; filter: blur(9px); transform: translateY(12px) scale(1.12); } to { opacity: 1; filter: none; transform: none; } }

@@ -105,7 +105,7 @@
       page2: Number.isInteger(so.page2) && so.page2 >= 0 ? so.page2 : 0, // 声景手册翻到第几页
       page3: Number.isInteger(so.page3) && so.page3 >= 0 ? so.page3 : 0, // 山鸟图鉴翻到第几页
       book: ['collect', 'atlas'].includes(so.book) ? so.book : 'guide',    // 互动页显示哪一本
-      /* 山鸟图鉴：碰过芯片收到的周边卡片（data/atlas.js 的 sets）和时间 */
+      /* 山鸟图鉴：碰过芯片收到的周边卡片（id 在 data/atlas.js 的 sets 里）和时间 */
       cards: (() => {
         const ids = new Set(((HL.data.atlas && HL.data.atlas.sets) || []).flatMap(s => s.cards));
         return Object.fromEntries(Object.entries(so.cards && typeof so.cards === 'object' ? so.cards : {}).filter(([k, x]) => ids.has(k) && typeof x === 'string' && !isNaN(Date.parse(x))));

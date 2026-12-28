@@ -31,7 +31,7 @@
         <div class="hb-switch" role="tablist" aria-label="选一本手册">
           <button type="button" role="tab" data-act="sound-which" data-v="guide"><b>栈道手册</b><small>声纹栈道和五种鸟</small></button>
           <button type="button" role="tab" data-act="sound-which" data-v="collect"><b>声景手册</b><small>录下水、风、鸟和安静</small></button>
-          <button type="button" role="tab" data-act="sound-which" data-v="atlas"><b>山鸟图鉴</b><small>栈道之外的七种鸟</small></button>
+          <button type="button" role="tab" data-act="sound-which" data-v="atlas"><b>山鸟图鉴</b><small>另外认识七种山鸟</small></button>
         </div>
         <div id="sound-book"></div>
         <p class="sound-credit" id="sound-credit"></p>
