@@ -1,0 +1,25 @@
+/* 双水印：盖在图片容器上，不挡点击。水印图的地址由 ui/brand.js 写进 --wm。
+   新增图片容器时把选择器加进下面两处；容器要有定位（relative / absolute / fixed）。--wm-w 是宽度，--wm-b 是离底边的距离。 */
+.spot .media, .station-photo, .g-photo, .sheet-media, .bv-stage { position: relative; }
+.hero::before, .spot .media::before, .product .media::before, .shot::before, .sheet-media:not(.cv)::before, .station-photo::before, .g-photo::before,
+.dv-frame::before, .dv-pano::before, .pc-photo::before, .bd-look::before, .at-stage::before, .hb-cover.is-atlas::before, .br-view::before, .bv-stage::before,
+.water-canvas::before, .lab-canvas-wrap::before, .tap.is-pool::after, .tap.is-points::before, .tc-stage::after, .ks-view::before {
+  content: ""; position: absolute; z-index: 3; left: 50%; bottom: var(--wm-b, 7%); width: var(--wm-w, clamp(92px, 58%, 230px)); aspect-ratio: 10 / 3; transform: translateX(-50%);
+  background: var(--wm) center / contain no-repeat; opacity: .78; pointer-events: none;
+}
+.hero { --wm-b: 52%; --wm-w: 210px; }
+.spot .media { --wm-b: 40%; --wm-w: 150px; }
+.product .media, .shot { --wm-w: 74%; --wm-b: 6%; }
+.shot { --wm-b: 26%; }
+.pc-photo { --wm-w: 72%; }
+.water-canvas { --wm-b: 20%; --wm-w: 190px; } .lab-canvas-wrap { --wm-w: 190px; }
+.dv-pano { --wm-b: 15%; --wm-w: 200px; }
+.hb-cover.is-atlas { --wm-b: 52%; --wm-w: 190px; }
+.bv-stage { --wm-b: 20%; } .cv-stage { --wm-b: 10%; }
+.br-view { --wm-b: 12%; --wm-w: 62%; }
+.tap.is-pool { --wm-w: 160px; } .tap.is-pool::after { top: calc(48px + env(safe-area-inset-top)); bottom: auto; } .tap.is-pool.is-out::after { opacity: 0; transition: opacity .3s; } .tap.is-points { --wm-b: 70%; --wm-w: 180px; }
+.tc-stage::after { width: 46%; bottom: 76%; z-index: auto; }
+
+.ip-note { margin: 28px 20px 8px; padding-top: 18px; border-top: 1px solid var(--line, rgba(23, 51, 45, .13)); text-align: center; color: var(--ink-2, #4a625b); }
+.ip-note div { display: flex; align-items: center; justify-content: center; gap: 12px; height: 34px; } .ip-note img { height: 30px; width: auto; } .ip-note img:last-child { height: 34px; } .ip-note i { width: 1px; height: 20px; background: rgba(23, 51, 45, .2); }
+.ip-note b { display: block; margin-top: 10px; font-size: 12.5px; font-weight: 600; } .ip-note small { display: block; margin-top: 4px; font-size: 11px; line-height: 1.6; }

@@ -98,6 +98,8 @@
     text('黄龙伴游 · 声景手册', M, 1510, `600 36px ${SERIF}`, INK, 'left', 2);
     text('扫码，去录下你听到的黄龙', M, 1562, `400 28px ${SANS}`, SOFT);
     text(HL.data.qr.url.replace(/^https?:\/\//, '').replace(/[/?].*$/, ''), M, 1604, `400 26px ${SANS}`, PALE);
+    await HL.brand.stamp(g, W / 2, y + DISC * .7, 420, .7);
+    text(HL.brand.IP, W / 2, 1648, `400 22px ${SANS}`, PALE, 'center', 1);
     return cv;
   }
 

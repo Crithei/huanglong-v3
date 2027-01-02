@@ -7,7 +7,7 @@
 <meta name="description" content="黄龙文旅伴游产品介绍：左边是真实页面，右边是讲解，两边互相跳转。">
 <!-- 汇报页：左边嵌入真实网站（../index.html?demo，用单独的演示存档），右边是讲解。
      与网站同源，所以能直接读写左侧的 HL 状态：右边翻页 → 左边跳到对应界面；左边操作 → 右边翻到对应讲解。
-     内容写在下方 SLIDES 里：apply(H) 把左侧调成这一页的样子，match(st) 判断左侧当前界面是不是这一页。 -->
+     讲什么写在 slides.js（和 PDF 版面 deck.html 共用）；下方 LIVE 里 apply(H) 把左侧调成这一页的样子，match(st) 判断左侧当前界面是不是这一页。 -->
 <style>
   :root {
     --ink: #17332d; --ink-2: #4a625b; --deep: #12666d; --pool: #4cc3c2; --gold: #c9a04b;
@@ -22,7 +22,7 @@
 
   .deck { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 44%) minmax(0, 1fr); gap: 0; }
   /* 左：手机画框里的真实网站 */
-  .stage { position: relative; display: grid; place-items: center; padding: 20px; min-height: 0; min-width: 0; overflow: hidden; }
+  .stage { position: relative; display: grid; place-items: center; padding: 20px 20px 44px; min-height: 0; min-width: 0; overflow: hidden; }
   .phone { position: relative; width: 390px; height: 844px; border-radius: 40px; overflow: hidden; background: var(--base);
     box-shadow: 0 0 0 10px #0d221d, 0 0 0 11px rgba(255, 255, 255, .08), 0 30px 80px rgba(0, 0, 0, .5); transform-origin: center; }
   .phone iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -30,7 +30,7 @@
 
   /* 右：讲解 */
   .panel { min-height: 0; min-width: 0; display: flex; flex-direction: column; background: var(--base); border-radius: 28px 0 0 28px; box-shadow: -10px 0 40px rgba(0, 0, 0, .25); }
-  .slide { flex: 1; min-height: 0; overflow-y: auto; padding: 44px 52px 24px; }
+  .slide { flex: 1; min-height: 0; overflow-y: auto; padding: 28px 52px 24px; }
   .kicker { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--deep); font-weight: 600; letter-spacing: .5px; }
   .kicker .no { padding: 2px 10px; border-radius: 999px; background: rgba(76, 195, 194, .18); font-variant-numeric: tabular-nums; }
   h1 { margin: 12px 0 10px; font: 600 34px/1.3 var(--serif); }
@@ -54,10 +54,10 @@
   .tbl th { width: 5.5em; color: var(--ink); font-weight: 600; white-space: nowrap; }
   .tbl td { color: var(--ink-2); }
   .tbl tr + tr > * { border-top: 1px solid var(--line); }
-  .notes { margin-top: 22px; padding: 14px 18px; border-radius: 16px; background: #f6efd9; color: #5b4618; font-size: 14px; }
-  .notes b { display: block; margin-bottom: 4px; color: #8a6a26; font-size: 12.5px; letter-spacing: .5px; }
-  .notes[hidden] { display: none; }
-  .notes ul { margin: 0; padding-left: 1.2em; }
+  .credit { margin: 22px 0 0; font-size: 12.5px; color: var(--ink-2); }
+  /* 右上角两家标志，左边手机画面下角压一枚淡水印 */
+  .owner { flex: none; display: flex; align-items: center; gap: 14px; padding: 18px 52px 0; font-size: 12.5px; color: var(--ink-2); } .owner img { height: 34px; width: auto; } .owner .h { height: 44px; } .owner span { margin-left: auto; text-align: right; }
+  .mark { position: absolute; left: 14px; top: 16px; display: flex; align-items: center; gap: 8px; height: 24px; opacity: .55; pointer-events: none; } .mark img { height: 100%; width: auto; }
 
   .bar { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 24px 16px 52px; border-top: 1px solid var(--line); }
   .nav { width: 44px; height: 44px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font-size: 18px; }
@@ -92,9 +92,11 @@
 <div class="deck">
   <section class="stage" aria-label="真实页面">
     <div class="phone" id="phone"><iframe id="app" title="黄龙景区综合服务系统（演示存档）" src="../index.html?demo"></iframe></div>
+    <div class="mark" aria-hidden="true"><img src="../assets/present/logo-tongji-white.svg" alt=""><img src="../assets/present/logo-huanglong-mono.png" alt=""></div>
     <p class="stage-tip">左边是线上真实页面，可以直接点；右边会跟着翻到对应讲解</p>
   </section>
   <section class="panel" aria-label="汇报讲解">
+    <div class="owner"><img src="../assets/present/logo-tongji.svg" alt="同济大学"><img class="h" src="../assets/present/logo-huanglong.png" alt="黄龙景区"><span id="own"></span></div>
     <article class="slide" id="slide" aria-live="polite"></article>
     <div class="bar">
       <button class="nav" id="prev" type="button" aria-label="上一页">←</button>
@@ -102,13 +104,13 @@
       <nav class="toc" id="toc" aria-label="目录"></nav>
       <span class="sync" id="sync"></span>
       <div class="tools">
-        <button type="button" id="toggleNotes" aria-pressed="true" title="快捷键 N">讲解要点</button>
         <button type="button" id="resetDemo" title="把左侧演示存档恢复到初始状态">重置演示</button>
       </div>
     </div>
   </section>
 </div>
 
+<script src="slides.js"></script>
 <script>
 (() => {
   'use strict';
@@ -117,7 +119,7 @@
   const AT = '2026-11-16T10:20:00+08:00';
   const DEMO_STATE = { page: 'home', visited: ['welcome-pond', 'jinsha-pudi', 'wash-body-viewpoint', 'five-color-pond'], persona: 'huaxi',
     seen: ['golden-pheasant', 'blue-eared-pheasant'], seenAt: { 'golden-pheasant': AT, 'blue-eared-pheasant': AT },
-    sound: { got: { s1: AT, s4: AT } } };
+    sound: { got: { s1: AT, s4: AT, s5: AT } } };
 
   const app = document.getElementById('app');
   const win = () => app.contentWindow;
@@ -153,274 +155,44 @@
   const plain = st => !st.sheet && !st.water && !st.lab && !st.tap && !st.dv && !st.book && !st.fx;
   const scrollTo = (sel, offset = 0) => setTimeout(() => { const el = $in(sel); if (!el) return; el.scrollIntoView({ block: 'start' }); const box = el.closest('.page, #panel-body, .water-body'); if (box) box.scrollTop -= offset; }, 250);
 
-  /* ---------- 每一页：讲什么、左边调成什么样、怎么认出左边正处在这一页 ---------- */
-  const SLIDES = [
-    { nav: '封面', kicker: '文旅伴游 · 黄龙景区', title: '一部手机，陪你走完黄龙沟',
-      lead: '这是一款给黄龙游客用的伴游小程序原型：进沟前了解景点，路上看地图、排路线、问导游，到站碰一碰芯片打卡，沿着声纹栈道认鸟、录下山里的声音，还能用小游戏弄懂彩池是怎么长出来的。',
-      points: [
-        ['看得懂', '每个景点有实景照片、看点和背后的故事，照片能转着看出远近层次，随时问数字人导游'],
-        ['走得顺', '腾讯地图上看景点和设施，按自己的时间排一条路线'],
-        ['玩得到', '「彩池生长游戏」和彩池实验室讲钙华，两本手册带你听鸟、录声音，四本发现手记带着问题去看'],
-        ['留得下', '印章、金属质感的生灵徽章、声纹唱片，再到文创商店里的明信片和徽章'],
-      ],
-      notes: ['左边是可以直接操作的真实页面，右边翻页时左边会跟着跳，在左边点也会翻到对应讲解。', '接下来按一位游客一天的行程，把功能走一遍。'],
-      apply: h => { closeOverlays(h); h.setPage('home'); scrollTo('#p-home .hero'); },
-      passive: true, match: st => plain(st) && st.page === 'home' },
-
-    { nav: '首页', kicker: '出发前', title: '进沟前，先认识黄龙',
-      lead: '打开首页，一屏就能知道黄龙沟有哪些景点、整条路线大概怎么走、有哪些值得期待的地方。往下滑，画面带一点纵深视差。',
-      points: [
-        ['精选景观', '13 处实景照片，角上有层叠小标的照片都能进立体检视'],
-        ['停留示意', '14 个景点按游览顺序排开，色块越宽，越值得多停一会儿'],
-        ['随行互动', '彩池生长游戏、彩池实验室、栈道手册、声景手册，加上一排四本发现手记，点一下直接翻开'],
-        ['文创商店', '兰花文创、生灵徽章、明信片，和沿途收集的内容呼应'],
-      ],
-      tries: [['看停留示意', h => { closeOverlays(h); h.setPage('home'); scrollTo('#h-strata', 10); }], ['看随行互动', h => { closeOverlays(h); h.setPage('home'); scrollTo('#h-play', 10); }]],
-      notes: ['可以让听众点停留示意上的任意一段，直接跳到那个景点。'],
-      apply: h => { closeOverlays(h); h.setPage('home'); scrollTo('#p-home .hero'); },
-      match: st => plain(st) && st.page === 'home' && !st.shop },
-
-    { nav: '景点详情', kicker: '查看景点', title: '这一站有什么好看',
-      lead: '每个景点都有一页详情：实景照片、一段好读的介绍、几个关键数字，还有不容错过的看点。',
-      points: [
-        ['看点清单', '告诉你在哪里看、看什么，不错过每一站的精华'],
-        ['关键数字', '海拔、彩池数量一眼可见，五彩池海拔 3576 米、有 693 个彩池'],
-        ['背后的故事', '传说、成因和小知识收在折叠区，想深入了解再点开'],
-        ['想去就收藏', '点红心加入「想去的景点」，在「服务 · 我的记录」里随时找回'],
-      ],
-      tries: [['看黄龙古寺', h => h.openStation('huanglong-ancient-temple')], ['看争艳彩池', h => h.openStation('zhengyan-chi')]],
-      apply: h => { closeOverlays(h); h.setPage('home'); h.openStation('five-color-pond'); },
-      match: st => st.sheet === 'detail' && !st.dv },
-
-    { nav: '立体检视', kicker: '查看景点 · 立体检视', title: '一张照片，转出远近层次',
-      lead: '点开景点大图，照片会跟着手机的倾斜微微错开：近处的池沿和远处的雪山往相反方向移，像隔着一扇窗看过去。',
-      points: [
-        ['13 处实景都能看', '每张照片配一张景深图，由开源的 Depth Anything 模型离线算好'],
-        ['跟着重力感应动', '手机上转动手机就能看；电脑上拖动画面也行'],
-        ['鸟也能这样看', '栈道手册里五只鸟的高清照片同样能点进立体检视'],
-      ],
-      tries: [['看五彩池', h => { closeOverlays(h); h.depthView.openScene('five-color-pond'); }], ['看迎宾池', h => { closeOverlays(h); h.depthView.openScene('welcome-pond'); }], ['看橙翅噪鹛', h => { closeOverlays(h); h.depthView.open('s1'); }]],
-      notes: ['在左边按住画面左右拖，最能看出前后景错开的效果。'],
-      apply: h => { closeOverlays(h); h.depthView.openScene('five-color-pond'); },
-      match: st => st.dv && !st.pano },
-
-    { nav: '腾讯地图', kicker: '游览 · 地图', title: '在地图上找到每一站',
-      lead: '游览页上方是腾讯地图，景点、游线和沿途设施都标在上面；点地图上的点，下方就切到那一站的攻略。',
-      points: [
-        ['三种看法', '普通地图看方位，卫星图看真实的彩池和栈道，示意图看站与站的顺序'],
-        ['地图和攻略联动', '点地图上的景点，下面显示本站看点和建议停留时间'],
-        ['上一站 / 下一站', '顺着游线一站一站往前翻，不怕走错顺序'],
-      ],
-      tries: [['切到卫星图', h => h.actions['map-mode']({ dataset: { mode: 'satellite' } })], ['切回地图', h => h.actions['map-mode']({ dataset: { mode: 'vector' } })]],
-      notes: ['卫星图上能看到五彩池一带层层叠叠的彩池，现场演示效果最好。'],
-      apply: h => { closeOverlays(h); h.goTour('station'); h.selectStation('five-color-pond'); },
-      match: st => plain(st) && st.page === 'tour' && st.panel === 'station' },
-
-    { nav: '游线规划', kicker: '游览 · 我的路线', title: '按我的时间排一条路线',
-      lead: '告诉它你有多少时间、想走快还是走慢、更爱看什么、要不要坐索道，它会建议哪些站细看、哪些站路过看一眼。',
-      points: [
-        ['时间不够也不慌', '放不下的景点改成「路过」，在地图上变成空心点，依然顺路经过'],
-        ['自己说了算', '规划只是建议，确认后才生效；不满意随时撤销或手动调整'],
-        ['体力心里有数', '每段路标出体力等级，高原上量力而行'],
-      ],
-      tries: [['我只有 4.5 小时', h => h.actions['plan-pref']({ dataset: { k: 'hours', v: '4.5' } })], ['我有 8 小时', h => h.actions['plan-pref']({ dataset: { k: 'hours', v: '8' } })]],
-      notes: ['切换时间后看建议的变化：时间少时，部分景点会建议改成路过。'],
-      apply: h => { closeOverlays(h); h.goTour('route'); },
-      match: st => plain(st) && st.page === 'tour' && st.panel === 'route' },
-
-    { nav: '沿途设施', kicker: '游览 · 沿途设施', title: '厕所、补给、医疗点就在附近',
-      lead: '走到哪一站，就列出离你最近的厕所、补给点、医疗点、索道和游客中心，点一下在地图上定位。',
-      points: [
-        ['五类设施筛选', '厕所、补给、医疗、索道接驳、游客中心'],
-        ['按远近排好', '以当前所在的景点为准，最近的排在最前面'],
-        ['高原上更安心', '身体不舒服时，能马上找到最近的医疗点'],
-      ],
-      tries: [['只看医疗点', h => h.actions['fac-filter']({ dataset: { id: 'medical' } })], ['只看厕所', h => h.actions['fac-filter']({ dataset: { id: 'toilet' } })]],
-      apply: h => { closeOverlays(h); h.goTour('fac'); },
-      match: st => plain(st) && st.page === 'tour' && st.panel === 'fac' },
-
-    { nav: '数字人导游', kicker: '数字人导游', title: '随身带一位会聊天的导游',
-      lead: '有问题直接问：这个池子为什么是蓝的、下一站还有多远、附近哪里有厕所。四位导游各有所长，回答还能直接帮你打开地图或调整路线。',
-      points: [
-        ['四位导游', '各有擅长：带路讲景点、讲彩池科学、讲高原花草、讲文化与传说'],
-        ['知道你走到哪了', '结合你所在的景点、打卡进度和路线来回答'],
-        ['说完就能做', '回答下方给出按钮：在地图上看、帮我重排路线、打开小游戏'],
-      ],
-      tries: [['问附近哪里有厕所', h => { closeOverlays(h); h.openGuide('附近哪里有厕所？'); }], ['问华屿彩池怎么长', h => { closeOverlays(h); h.askGuide('钙华池沿是怎么一层层长出来的？', 'huayu'); }]],
-      notes: ['可以请听众现场出一个问题来问导游。'],
-      apply: h => { closeOverlays(h); h.openGuide(); },
-      match: st => st.sheet === 'guide' },
-
-    { nav: '到站打卡', kicker: '游览 · 到站打卡', title: '到站打卡，解锁新内容',
-      lead: '走到一个景点，点「到站打卡」：收下这一站的印章，同时可能解锁一段「彩池生长游戏」。',
-      points: [
-        ['打卡就是收印章', '六个主要景点各有一枚手绘印章'],
-        ['边走边解锁', '到了特定景点，对应的游戏章节才会打开，越往上走解锁越多'],
-        ['点错能撤回', '再点一次就取消，不影响别的记录'],
-      ],
-      tries: [['在飞瀑流辉打卡', h => h.actions.visit({ dataset: { id: 'flying-waterfall' } })], ['看解锁了哪些章节', h => { closeOverlays(h); h.openWater(); }]],
-      notes: ['点完打卡留意底部提示：会显示解锁了哪一章，可以直接「去看看」。'],
-      apply: h => { closeOverlays(h); h.goTour('station'); h.selectStation('flying-waterfall'); },
-      match: st => plain(st) && st.page === 'tour' && st.panel === 'station' },
-
-    { nav: '碰一碰', kicker: '现场 · NFC 芯片', title: '手机碰一下展牌，这一站就到了',
-      lead: '栈道展牌上贴着 NFC 芯片，手机碰一下直接打开网页，先播一段到达动画，再进这一站的内容。不用装 App，扫二维码也是同一个入口。',
-      points: [
-        ['彩池版', '一滴水落下，钙华池沿跟着涟漪往外长，正中那一池里浮出这只鸟的博物画，盖上「已到」印'],
-        ['点云版', '另起一批芯片：这只鸟羽色的光点排成声波涟漪，旋转着收拢成鸟'],
-        ['声景手册采集点', '水声、林声、安静点也贴了芯片，碰一下直接进录音'],
-        ['写芯片不用 App', '安卓 Chrome 打开写入页，点一下、贴一下就写好；两种动画的芯片可以并存'],
-      ],
-      tries: [['彩池版 · 橙翅噪鹛', h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); }], ['点云版 · 灰鹡鸰', h => { closeOverlays(h); h.soundArrive('s2', 'nfc', 'points'); }], ['声景 · 瀑布水声', h => { closeOverlays(h); h.bankArrive('w-fall', 'nfc'); }]],
-      notes: ['动画约 4 秒半，点一下画面可以跳过。', '现场芯片写的网址：…/?tag=s1&via=nfc（彩池版），加 &fx=points 是点云版；写入页地址 ?nfc=write。'],
-      apply: h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); },
-      match: st => st.tap || ((st.sheet === 'sound' || st.sheet === 'bank') && !st.dv) },
-
-    { nav: '彩池生长游戏', kicker: '互动小游戏 · 彩池生长游戏', title: '跟着一滴水，走完四个小游戏',
-      lead: '一滴雪山融水从山上流下，经过「水流、溶解、出露、沉积」四章，最后变成彩池边的一层钙华。每章一个小游戏，玩完就懂黄龙的彩池从哪来。',
-      points: [
-        ['水流', '帮水滴找到下山的路'],
-        ['溶解', '把二氧化碳带进水里，看它溶下岩石里的钙'],
-        ['出露', '转动岩缝，让地下水重新冒出地面'],
-        ['沉积', '带着水滴流过池沿，一层层「长」出彩池'],
-      ],
-      tries: [['玩第一章 水流', h => h.openWater('flow')], ['玩第四章 沉积', h => h.openWater('deposition')]],
-      notes: ['四章都通关会得到一枚「彩池生长游戏」纪念印记。'],
-      apply: h => { closeOverlays(h); h.openWater('deposition'); },
-      match: st => st.water },
-
-    { nav: '彩池实验室', kicker: '互动小游戏 · 彩池实验室', title: '亲手「种」一片彩池',
-      lead: '一片相连的四个小池子交给你：调大来水、改变水里的钙、遮住阳光，看池水怎样漫过池沿、池沿怎样一点点长高。',
-      points: [
-        ['改条件，看变化', '来水多少、水里的钙、阳光强弱都会影响彩池的生长'],
-        ['前后对比', '拖动分界线，对比改之前和改之后的样子'],
-        ['不懂就问导游', '点「问问华屿」，导游会根据你眼前的池子讲原理'],
-        ['集齐发现得贴纸', '找到三种现象，拿到「池群观察者」贴纸'],
-      ],
-      tries: [['往前推演一段', h => { const b = $in('[data-act="lab-step"]'); if (b) b.click(); }], ['试试来水减少', h => h.openLab('low')]],
-      apply: h => { closeOverlays(h); h.openLab(); },
-      match: st => st.lab },
-
-    { nav: '栈道手册', kicker: '听见黄龙 · 栈道手册', title: '沿着声纹栈道，认识五种鸟',
-      lead: '迎宾池到莲台飞瀑之间有一段声纹栈道。栈道手册按宣传册重做成一本能翻页的小书：栈道上的节点、什么时候能听到谁、五只鸟各一页。',
-      points: [
-        ['节点用实拍', '互动转筒、飞鸟展牌等节点换成 2026 年 11 月的栈道实拍，到过就盖「到过」章'],
-        ['五只鸟各一页', '高清照片抠图，点鸟进立体检视；听叫声、认声纹、安静半分钟各得一枚章'],
-        ['林中全景', '一张林子的全景图，转动手机环顾四周，找出藏在里面的五只鸟'],
-        ['集章页', '贴满五只鸟得「声景聆听者」'],
-      ],
-      tries: [['翻到橙翅噪鹛', h => h.actions['hb-bird']({ dataset: { id: 's1' } })], ['打开林中全景', h => { closeOverlays(h); h.panoView.open(); }]],
-      notes: ['手册可以左右拖着翻页，也能点上方章节跳转。', '研究数据和鸟类资料引自同济大学许晓青团队的《黄龙鸟类声纹栈道》宣传册，照片来自 Wikimedia Commons 并署名。'],
-      apply: h => { closeOverlays(h); h.openBook('guide'); },
-      match: st => (st.book === 'guide' && !st.sheet && !st.dv && !st.tap) || st.pano },
-
-    { nav: '声景手册', kicker: '听见黄龙 · 声景手册', title: '把山里的声音录成唱片',
-      lead: '声景手册列了九个采集点：瀑布的轰鸣、冷杉林的风、上午的合唱、明镜前的安静……到了就录 10 秒，录完变成一张圆形的声纹唱片。',
-      points: [
-        ['圆形声纹', '圆心是低音，外圈是高音，指针转一圈就录完'],
-        ['按类别换风格', '水声、风声、鸟鸣、安静、人声各有一套画法和配色，归错了可以手动改'],
-        ['只存在手机上', '录音和声纹不上传；分类按频谱特征粗略判断，不是 AI 识别'],
-      ],
-      tries: [['打开瀑布采集点', h => { closeOverlays(h); h.openBankRec('w-fall'); }], ['打开古寺采集点', h => { closeOverlays(h); h.openBankRec('f-temple'); }]],
-      notes: ['录音要麦克风权限，现场演示可以对着一段水声录一下，看唱片怎么长出来。'],
-      apply: h => { closeOverlays(h); h.openBook('collect'); },
-      match: st => st.book === 'collect' && !st.sheet && !st.dv && !st.tap },
-
-    { nav: '发现手记', kicker: '互动 · 发现手记', title: '带着一个问题，沿途找答案',
-      lead: '四本研学手册：水文地质、生态联系、退化保育、色彩感知。每本一个问题，到哪一站就翻哪一页，先看清眼前的现象，再分清哪些要靠资料解释。',
-      points: [
-        ['四个主题', '水为什么成池、成滩、成瀑；植物只是背景吗；今天如此还是长久在变；这一眼的颜色从哪来'],
-        ['照片上找线索', '点「看线索」给实景照叠标注；两站任选其一；两张照片对读'],
-        ['分清看见和推断', '研究依据收在「资料怎么说」；插页里点一句话，看它还缺什么证据'],
-        ['在现场看过', '每站可以盖一个「看过」，回看页把几站的发现串起来'],
-      ],
-      tries: [['翻开水文地质', h => { closeOverlays(h); h.openDiscover('hydro'); }], ['翻开退化保育', h => { closeOverlays(h); h.openDiscover('care'); }], ['看辨别证据插页', h => { closeOverlays(h); h.S.discover.book = 'care'; h.S.discover.page.care = 6; h.openDiscover('care'); }]],
-      notes: ['内容改编自项目组《黄龙沟四主题发现手册》现场试读版，照片全用站内景点照，署名在每本最后一页。', '插页「辨别证据」最适合现场演示：点「这里一直在变干」，看它为什么还说不出。'],
-      apply: h => { closeOverlays(h); h.openDiscover(h.S.discover.book); },
-      match: st => !!st.fx && !st.sheet && !st.dv && !st.tap },
-
-    { nav: '印章与徽章', kicker: '互动 · 山水护照', title: '把这趟旅程收进护照',
-      lead: '打过卡的景点会在护照上盖下手绘印章，集齐一定数量就能点亮主题徽章；在现场找到线索，还能点亮一枚金属质感的生灵徽章。',
-      points: [
-        ['手绘印章', '14 个景点一套 SVG 印章，打卡就盖上'],
-        ['三枚主题徽章', '山水初见、山水同行、细节发现者，记录你走了多远、看得多细'],
-        ['黄龙生灵', '十种动物，到站显出剪影，找到观察线索就点亮'],
-        ['能转着看的徽章', '拖动或倾斜手机，看徽章的厚度和描边反光；背面刻着点亮日期和邮戳'],
-      ],
-      tries: [['看红腹锦鸡徽章', h => { closeOverlays(h); h.actions.species({ dataset: { id: 'golden-pheasant' } }); }], ['看大熊猫（未点亮）', h => { closeOverlays(h); h.actions.species({ dataset: { id: 'giant-panda' } }); }]],
-      apply: h => { closeOverlays(h); h.setPage('play'); scrollTo('#h-stamps', 10); },
-      match: st => (plain(st) && st.page === 'play' && st.collect) || st.sheet === 'species' },
-
-    { nav: '文创商店', kicker: '首页 · 文创商店', title: '把黄龙带回家',
-      lead: '首页最后一栏是文创商店，商品和沿途收集的内容呼应：兰花、生灵徽章、印章、山间鸟类。',
-      points: [
-        ['明信片正反面对应', '两套明信片能像徽章一样拖着转，翻过来就是背面'],
-        ['兰花文创', '徽章、胸针、书签和一套兰花票根'],
-        ['和收集联动', '生灵徽章套装能直接跳到「我点亮的生灵」，喜欢的加进「想要」清单'],
-      ],
-      tries: [['转一转明信片', h => { closeOverlays(h); h.openProduct('shop-postcard-park'); }], ['看兰花票根', h => { closeOverlays(h); h.openProduct('shop-orchid-tickets'); }]],
-      notes: ['商品图是设计效果图，购买入口还没接。'],
-      apply: h => { closeOverlays(h); h.setPage('home'); scrollTo('#h-shop', 10); },
-      match: st => (plain(st) && st.shop) || st.sheet === 'product' },
-
-    { nav: '贴心服务', kicker: '服务', title: '高原上的贴心服务',
-      lead: '黄龙海拔超过 3000 米，服务页把游客最需要的帮助放在最前面。',
-      points: [
-        ['高原反应服务', '常见症状和应对方法，一键找到最近的医疗点'],
-        ['游玩必备', '出行前后用得上的实用信息'],
-        ['听懂黄龙、探索互动', '数字人导游、彩池生长游戏、彩池实验室，还有更多互动作品'],
-      ],
-      apply: h => { closeOverlays(h); h.setPage('services'); },
-      match: st => plain(st) && st.page === 'services' },
-
-    { nav: '一日回顾', kicker: '回顾', title: '一位游客的黄龙一日',
-      lead: '把前面的功能串起来，就是一次完整的伴游体验。',
-      points: [
-        ['出发前', '首页认识黄龙，挑几个想去的景点，按自己的时间排好路线'],
-        ['路上', '地图上看位置，随时问导游，找厕所和医疗点'],
-        ['到站', '碰一碰芯片打卡收印章，解锁彩池生长游戏，玩着弄懂钙华'],
-        ['栈道上', '翻栈道手册认鸟，录几段水声、林声，收成声纹唱片；带一本发现手记，到哪站翻哪页'],
-        ['之后', '护照里留下印章和生灵徽章，文创商店把它们带回家'],
-      ],
-      apply: h => { closeOverlays(h); h.setPage('home'); },
-      passive: true, match: st => plain(st) && st.page === 'home' },
-
-    { nav: '试用数据', kicker: '试用记录 · 12 月 3 日—14 日', title: '试用两周，大家先用了什么',
-      lead: '线上版的匿名使用统计。目前主要是团队和同学在试，量还小，先看趋势。',
-      stats: [['82', '次打开网站'], ['23', '次到站打卡，14 站都有'], ['18', '次问数字人导游'], ['5 星', '收到的第一条反馈']],
-      table: [
-        ['怎么进来', '扫二维码 56 次，碰展牌芯片 19 次，直接打开 7 次'],
-        ['看了哪页', '游览 72 次，互动 56 次，首页 50 次，服务 21 次'],
-        ['玩了什么', '点亮生灵 12 次（10 种都有），打开手册 9 次，栈道贴鸟 5 只，点开文创 3 件'],
-        ['导游形象', '华汐 10 次，兰蕙 4 次，华屿 4 次'],
-      ],
-      points: [
-        ['二维码是主要入口', '近七成的打开来自扫码；芯片集中在栈道 1—5 号牌，说明现场碰一碰能用'],
-        ['大家最先看地图和路线', '游览页切换最多，进沟前的规划是刚需'],
-        ['数字人导游最受欢迎', '除了看页面，用得最多的互动就是问导游'],
-        ['小游戏还没人玩完', '彩池生长游戏、彩池实验室、声景手册暂时都是 0 完成，下一步把入口做得更显眼、单局更短'],
-      ],
-      notes: [
-        '数据只按天累计次数，不记录个人、位置和设备；访客人数看 Cloudflare Web Analytics',
-        '12 月 12 日起为了方便试用，暂时取消了打卡的定位限制，所以打卡数不代表真的到过现场',
-        '反馈只有星级没写文字，之后在打星后追问一句「哪里可以更好」',
-      ],
-      apply: h => { closeOverlays(h); h.setPage('home'); },
-      passive: true, match: st => plain(st) && st.page === 'home' },
-
-    { nav: '接下来', kicker: '欢迎试用', title: '接下来还会有更多',
-      lead: '手机浏览器打开 huanglong.nyxal.site 就能体验；接下来会继续让它更好用。',
-      points: [
-        ['芯片铺到现场', '栈道和采集点按写入页逐个贴芯片，真机上调好动画和重力感应'],
-        ['数字手账', '把照片、印章、声纹唱片和感想拼成一页游记，可以分享给朋友'],
-        ['微信小程序', '不用下载，扫码就能在景区里用'],
-      ],
-      apply: h => { closeOverlays(h); h.setPage('home'); },
-      passive: true, match: st => plain(st) && st.page === 'home' },
-  ];
+  /* ---------- 每一页左边调成什么样、怎么认出左边正处在这一页；讲什么写在 slides.js（和 PDF 共用） ---------- */
+  const home = h => { closeOverlays(h); h.setPage('home'); scrollTo('#p-home .hero'); };
+  const card = id => h => { closeOverlays(h); h.cardArrive(id, 'nfc'); };
+  const LIVE = {
+    cover: { passive: true, apply: home, match: st => plain(st) && st.page === 'home' },
+    map4: { passive: true, apply: home, match: st => plain(st),
+      tries: [['首页', home], ['游览', h => { closeOverlays(h); h.goTour('station'); }], ['互动', h => { closeOverlays(h); h.setPage('play'); }], ['服务', h => { closeOverlays(h); h.setPage('services'); }]] },
+    home: { apply: h => { closeOverlays(h); h.openStation('five-color-pond'); }, match: st => (plain(st) && st.page === 'home' && !st.shop) || st.sheet === 'detail' || (st.dv && !st.pano),
+      tries: [['飞瀑流辉', h => { closeOverlays(h); h.openStation('flying-waterfall'); }], ['争艳彩池', h => { closeOverlays(h); h.openStation('zhengyan-chi'); }], ['黄龙古寺', h => { closeOverlays(h); h.openStation('huanglong-ancient-temple'); }], ['五彩池立体检视', h => { closeOverlays(h); h.depthView.openScene('five-color-pond'); }]] },
+    tour: { apply: h => { closeOverlays(h); h.goTour('station'); h.selectStation('five-color-pond'); }, match: st => plain(st) && st.page === 'tour',
+      tries: [['卫星图', h => { h.goTour('station'); h.actions['map-mode']({ dataset: { mode: 'satellite' } }); }], ['我只有 4.5 小时', h => { closeOverlays(h); h.goTour('route'); h.actions['plan-pref']({ dataset: { k: 'hours', v: '4.5' } }); }], ['附近的厕所', h => { closeOverlays(h); h.goTour('fac'); h.actions['fac-filter']({ dataset: { id: 'toilet' } }); }]] },
+    guide: { apply: h => { closeOverlays(h); h.openGuide(); }, match: st => st.sheet === 'guide',
+      tries: [['问华屿彩池怎么长', h => { closeOverlays(h); h.askGuide('钙华池沿是怎么一层层长出来的？', 'huayu'); }], ['问附近哪里有厕所', h => { closeOverlays(h); h.openGuide('附近哪里有厕所？'); }]] },
+    visit: { apply: h => { closeOverlays(h); h.goTour('station'); h.selectStation('flying-waterfall'); }, match: st => (plain(st) && (st.page === 'tour' || (st.page === 'play' && st.collect))) || st.sheet === 'species',
+      tries: [['在飞瀑流辉打卡', h => h.actions.visit({ dataset: { id: 'flying-waterfall' } })], ['看山水护照', h => { closeOverlays(h); h.setPage('play'); scrollTo('#h-stamps', 10); }], ['看红腹锦鸡徽章', h => { closeOverlays(h); h.actions.species({ dataset: { id: 'golden-pheasant' } }); }]] },
+    tap: { apply: h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); }, match: st => st.tap || st.sheet === 'sound',
+      tries: [['彩池版 · 橙翅噪鹛', h => { closeOverlays(h); h.soundArrive('s1', 'nfc'); }], ['点云版 · 灰鹡鸰', h => { closeOverlays(h); h.soundArrive('s2', 'nfc', 'points'); }], ['声景 · 瀑布水声', h => { closeOverlays(h); h.bankArrive('w-fall', 'nfc'); }]] },
+    collage: { passive: true, apply: card('chinese-monal'), match: st => st.tap || st.book === 'atlas',
+      tries: [['蓝马鸡', card('blue-eared-pheasant')], ['绿尾虹雉', card('chinese-monal')], ['红腹锦鸡', card('golden-pheasant')], ['金雕', card('golden-eagle')], ['黑颈鹤', card('black-necked-crane')]] },
+    atlas: { apply: h => { closeOverlays(h); h.S.sound.page3 = 0; h.openAtlas(); }, match: st => st.book === 'atlas' && !st.sheet && !st.dv && !st.tap,
+      tries: [['目录', h => { closeOverlays(h); h.S.sound.page3 = 1; h.openAtlas(); }], ['绿尾虹雉', h => { closeOverlays(h); h.openAtlas('chinese-monal'); }], ['黑颈鹤', h => { closeOverlays(h); h.openAtlas('black-necked-crane'); }]] },
+    trail: { apply: h => { closeOverlays(h); h.openBook('guide'); }, match: st => (st.book === 'guide' && !st.sheet && !st.dv && !st.tap) || st.pano || st.dv,
+      tries: [['橙翅噪鹛', h => { closeOverlays(h); h.openBook('guide'); h.actions['hb-bird']({ dataset: { id: 's1' } }); }], ['立体检视', h => { closeOverlays(h); h.depthView.open('s1'); }], ['林中全景', h => { closeOverlays(h); h.panoView.open(); }]] },
+    bank: { apply: h => { closeOverlays(h); h.openBook('collect'); }, match: st => (st.book === 'collect' && !st.sheet && !st.dv && !st.tap) || st.sheet === 'bank',
+      tries: [['瀑布采集点', h => { closeOverlays(h); h.openBankRec('w-fall'); }], ['古寺采集点', h => { closeOverlays(h); h.openBankRec('f-temple'); }]] },
+    discover: { apply: h => { closeOverlays(h); h.openDiscover('eco'); }, match: st => !!st.fx && !st.sheet && !st.dv && !st.tap,
+      tries: [['水文地质', h => { closeOverlays(h); h.openDiscover('hydro'); }], ['生态联系', h => { closeOverlays(h); h.openDiscover('eco'); }], ['退化保育', h => { closeOverlays(h); h.openDiscover('care'); }]] },
+    water: { apply: h => { closeOverlays(h); h.openWater('deposition'); }, match: st => st.water || st.lab,
+      tries: [['第一章 水流', h => h.openWater('flow')], ['第四章 沉积', h => h.openWater('deposition')], ['彩池实验室', h => { closeOverlays(h); h.openLab(); }]] },
+    shop: { apply: h => { closeOverlays(h); h.setPage('home'); scrollTo('#h-shop', 70); }, match: st => (plain(st) && st.shop) || st.sheet === 'product',
+      tries: [['转一转明信片', h => { closeOverlays(h); h.openProduct('shop-postcard-park'); }], ['看兰花票根', h => { closeOverlays(h); h.openProduct('shop-orchid-tickets'); }]] },
+    data: { passive: true, apply: home, match: st => plain(st) && st.page === 'home' },
+    rights: { passive: true, apply: home, match: st => plain(st) && st.page === 'home' },
+  };
+  const DECK = window.HL_DECK, SLIDES = DECK.slides.map(s => ({ ...s, title: s.title.replace(/\|/g, ''), ...LIVE[s.id] }));
 
   /* ---------- 渲染右侧 ---------- */
-  let cur = 0, notesOn = true, silentUntil = 0;
+  let cur = 0, silentUntil = 0;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const slideEl = document.getElementById('slide'), tocEl = document.getElementById('toc'), syncEl = document.getElementById('sync');
 
@@ -428,13 +200,14 @@
     const s = SLIDES[cur];
     slideEl.innerHTML = `
       <div class="kicker"><span class="no">${String(cur + 1).padStart(2, '0')} / ${SLIDES.length}</span>${esc(s.kicker)}</div>
-      <h1>${esc(s.title)}</h1>
-      <p class="lead">${esc(s.lead)}</p>
+      <h1>${esc(s.title || s.kicker)}</h1>
+      ${s.line ? `<p class="lead">${esc(s.line)}</p>` : ''}
       ${s.stats ? `<div class="stats">${s.stats.map(([n, t]) => `<div><b>${esc(n)}</b><small>${esc(t)}</small></div>`).join('')}</div>` : ''}
-      ${s.table ? `<table class="tbl"><tbody>${s.table.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>` : ''}
-      <ul class="points">${s.points.map(([b, t]) => `<li><b>${esc(b)}</b><small>${esc(t)}</small></li>`).join('')}</ul>
+      ${s.bars ? `<table class="tbl"><tbody>${s.bars.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${v.map(([x, n]) => `${esc(x)} ${n}`).join('，')}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${s.rights ? `<table class="tbl"><tbody>${s.rights.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v === 'RIGHTS_ATLAS' ? '每只鸟的作者与许可写在山鸟图鉴「出处」页' : v)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${s.pts.length ? `<ul class="points">${s.pts.map(([b, t]) => `<li><b>${esc(b)}</b><small>${esc(t)}</small></li>`).join('')}</ul>` : ''}
       ${s.tries ? `<div class="tries"><span>在左边试试：</span>${s.tries.map(([t], i) => `<button class="try" type="button" data-try="${i}">${esc(t)}</button>`).join('')}</div>` : ''}
-      ${s.notes ? `<div class="notes" ${notesOn ? '' : 'hidden'}><b>讲解要点</b><ul>${s.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul></div>` : ''}`;
+      ${s.credit ? `<p class="credit">${esc(s.credit)}</p>` : ''}`;
     slideEl.scrollTop = 0;
     tocEl.innerHTML = SLIDES.map((x, i) => `<button type="button" data-go="${i}" aria-current="${i === cur}">${String(i + 1).padStart(2, '0')} ${esc(x.nav)}</button>`).join('');
     const active = tocEl.querySelector('[aria-current="true"]'); if (active) active.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -470,9 +243,6 @@
     silentUntil = Date.now() + 1500;
     try { SLIDES[cur].tries[Number(b.dataset.try)][1](h); } catch (err) { console.warn(err); }
   };
-  const notesBtn = document.getElementById('toggleNotes');
-  const toggleNotes = () => { notesOn = !notesOn; notesBtn.setAttribute('aria-pressed', String(notesOn)); render(); };
-  notesBtn.onclick = toggleNotes;
   document.getElementById('resetDemo').onclick = () => {
     try { localStorage.setItem(DEMO_KEY, JSON.stringify(DEMO_STATE)); } catch (e) { /* 存储不可用就只刷新 */ }
     app.src = '../index.html?demo&r=' + Date.now();
@@ -482,13 +252,12 @@
     if (e.target.closest && e.target.closest('input, textarea')) return;
     if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
     if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
-    if (e.key === 'n' || e.key === 'N') toggleNotes();
   });
 
   /* 手机画框按可用空间等比缩放 */
   function fit() {
     const stage = document.querySelector('.stage'), phone = document.getElementById('phone');
-    const s = Math.min((stage.clientHeight - 56) / 844, (stage.clientWidth - 40) / 390, 1);
+    const s = Math.min((stage.clientHeight - 92) / 844, (stage.clientWidth - 40) / 390, 1);
     phone.style.transform = `scale(${Math.max(.4, s)})`;
     phone.style.margin = `${(844 * (s - 1)) / 2}px ${(390 * (s - 1)) / 2}px`;
   }
@@ -498,6 +267,7 @@
   /* 首次打开：没有演示存档就写一份，再按地址里的 #页码 定位 */
   try { if (!localStorage.getItem(DEMO_KEY)) localStorage.setItem(DEMO_KEY, JSON.stringify(DEMO_STATE)); } catch (e) { /* 忽略 */ }
   const start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+  document.getElementById('own').textContent = DECK.owner;
   render(); cur = Math.min(start, SLIDES.length - 1); render();
   app.addEventListener('load', () => { const wait = () => (H() ? go(cur) : setTimeout(wait, 100)); wait(); });
 })();

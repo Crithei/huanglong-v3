@@ -173,7 +173,7 @@
   function render() {
     if (S.page !== 'tour') return;
     HL.renderMap(); renderPanelTabs();
-    $('#panel-body').innerHTML = PANEL_RENDER[S.panel]();
+    $('#panel-body').innerHTML = PANEL_RENDER[S.panel]() + HL.ipNote();
     if (HL.speciesPeek) HL.speciesPeek(); // 本站有没点亮的生灵：底栏上方浮一颗跳转
   }
 

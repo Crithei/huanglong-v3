@@ -82,7 +82,8 @@
               <b>${esc(p.title)}</b><span>${esc(p.subtitle)}</span>
             </button>`).join('')}
         </div>
-      </section>`;
+      </section>
+      ${HL.ipNote()}`;
   }
 
   HL.pages.home = { render };

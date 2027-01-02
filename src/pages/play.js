@@ -43,7 +43,8 @@
       </section>
 
       <div id="play-collect"></div>
-      ${HL.fbCta('all', '这些互动好玩吗？哪里看不懂？')}`;
+      ${HL.fbCta('all', '这些互动好玩吗？哪里看不懂？')}
+      ${HL.ipNote()}`;
     HL.waterMount(); HL.labMount();
   }
 
